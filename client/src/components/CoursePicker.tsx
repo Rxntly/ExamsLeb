@@ -6,6 +6,7 @@ import { useAsync } from '../lib/hooks'
 import type { Course, Major } from '../lib/types'
 import { useToast } from './overlay'
 import { Button, Field, Input, InlineError, Select } from './ui'
+import { t } from '../lib/i18n'
 
 /** University → Major → Course cascade, with optional quick "add a missing course". */
 export function CoursePicker({
@@ -53,9 +54,9 @@ export function CoursePicker({
       setCode('')
       setName('')
       invalidateUniversities()
-      toast.success(`${c.code} is ready — it's selected below.`)
+      toast.success(t("{code} is ready — it's selected below.", { code: c.code }))
     } catch (e) {
-      setAddError(e instanceof ApiError ? e.message : 'Could not add the course.')
+      setAddError(e instanceof ApiError ? e.message : t("Could not add the course."))
     } finally {
       setSaving(false)
     }
@@ -64,28 +65,28 @@ export function CoursePicker({
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="University">
+        <Field label={t("University")}>
           {(id) => (
             <Select id={id} value={uniId ?? ''} onChange={(e) => { setUniId(e.target.value ? +e.target.value : null); setMajorId(null); onChange(null) }}>
-              <option value="">{unis.loading ? 'Loading…' : 'Select a university'}</option>
+              <option value="">{unis.loading ? t("Loading…") : t("Select a university")}</option>
               {unis.data?.map((u) => <option key={u.id} value={u.id}>{u.shortName} — {u.name}</option>)}
             </Select>
           )}
         </Field>
-        <Field label="Major">
+        <Field label={t("Major")}>
           {(id) => (
             <Select id={id} value={majorId ?? ''} disabled={!uniId} onChange={(e) => { setMajorId(e.target.value ? +e.target.value : null); onChange(null) }}>
-              <option value="">{!uniId ? 'Choose a university first' : majors.loading ? 'Loading…' : 'Select a major'}</option>
+              <option value="">{!uniId ? t("Choose a university first") : majors.loading ? t("Loading…") : t("Select a major")}</option>
               {majors.data?.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
             </Select>
           )}
         </Field>
       </div>
 
-      <Field label="Course" error={error} hint={majorId && courseList.length === 0 && !courses.loading ? 'No courses yet for this major.' : undefined}>
+      <Field label={t("Course")} error={error} hint={majorId && courseList.length === 0 && !courses.loading ? t("No courses yet for this major.") : undefined}>
         {(id, desc) => (
           <Select id={id} aria-describedby={desc} invalid={!!error} value={value ?? ''} disabled={!majorId} onChange={(e) => onChange(e.target.value ? +e.target.value : null)}>
-            <option value="">{!majorId ? 'Choose a major first' : courses.loading ? 'Loading…' : 'Select a course'}</option>
+            <option value="">{!majorId ? t("Choose a major first") : courses.loading ? t("Loading…") : t("Select a course")}</option>
             {courseList.map((c) => <option key={c.id} value={c.id}>{c.code} — {c.name}</option>)}
           </Select>
         )}
@@ -93,19 +94,19 @@ export function CoursePicker({
 
       {allowCreate && majorId && !adding && (
         <button type="button" onClick={() => setAdding(true)} className="inline-flex items-center gap-1 text-sm font-semibold text-accent-600 hover:text-accent-700">
-          <Plus className="size-4" aria-hidden />Can&apos;t find your course? Add it
+          <Plus className="size-4" aria-hidden />{t("Can't find your course? Add it")}
         </button>
       )}
       {allowCreate && majorId && adding && (
         <div className="animate-fade-in space-y-4 rounded-xl bg-ink-50 p-4">
           <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
-            <Field label="Course code">{(id) => <Input id={id} value={code} onChange={(e) => setCode(e.target.value)} placeholder="CMPS 200" maxLength={30} />}</Field>
-            <Field label="Course title">{(id) => <Input id={id} value={name} onChange={(e) => setName(e.target.value)} placeholder="Introduction to Programming" maxLength={250} />}</Field>
+            <Field label={t("Course code")}>{(id) => <Input id={id} value={code} onChange={(e) => setCode(e.target.value)} placeholder={t("CMPS 200")} maxLength={30} />}</Field>
+            <Field label={t("Course title")}>{(id) => <Input id={id} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Introduction to Programming")} maxLength={250} />}</Field>
           </div>
           {addError && <InlineError>{addError}</InlineError>}
           <div className="flex gap-3">
-            <Button size="sm" loading={saving} disabled={code.trim().length < 2 || name.trim().length < 3} onClick={addCourse}>Add course</Button>
-            <Button size="sm" variant="ghost" onClick={() => { setAdding(false); setAddError('') }}>Cancel</Button>
+            <Button size="sm" loading={saving} disabled={code.trim().length < 2 || name.trim().length < 3} onClick={addCourse}>{t("Add course")}</Button>
+            <Button size="sm" variant="ghost" onClick={() => { setAdding(false); setAddError('') }}>{t("Cancel")}</Button>
           </div>
         </div>
       )}

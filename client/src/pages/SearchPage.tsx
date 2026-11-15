@@ -9,11 +9,12 @@ import { useUniversities } from '../lib/catalog'
 import { EXAM_LABELS, EXAM_TYPES } from '../lib/format'
 import { useAsync, useTitle } from '../lib/hooks'
 import type { DocumentSummary, Paged } from '../lib/types'
+import { t } from '../lib/i18n'
 
 export default function SearchPage() {
   const [params] = useSearchParams()
   const q = params.get('q') ?? ''
-  useTitle(q ? `“${q}”` : 'Search')
+  useTitle(q ? `“${q}”` : t("Search"))
   const [type, setType] = useState('')
   const [uni, setUni] = useState('')
   const [sort, setSort] = useState('newest')
@@ -28,22 +29,22 @@ export default function SearchPage() {
 
   return (
     <div className="container-page py-12">
-      <h1 className="text-3xl font-semibold sm:text-4xl">{q ? <>Results for “{q}”</> : 'All uploads'}</h1>
+      <h1 className="text-3xl font-semibold sm:text-4xl">{q ? t("Results for “{q}”", { q }) : t("All uploads")}</h1>
       <div className="mt-6 max-w-2xl"><SearchBox key={q} variant="compact" initial={q} /></div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        <Select aria-label="University" value={uni} onChange={(e) => setUni(e.target.value)}>
-          <option value="">All universities</option>
+        <Select aria-label={t("University")} value={uni} onChange={(e) => setUni(e.target.value)}>
+          <option value="">{t("All universities")}</option>
           {unis.data?.map((u) => <option key={u.id} value={u.id}>{u.shortName}</option>)}
         </Select>
-        <Select aria-label="Material type" value={type} onChange={(e) => setType(e.target.value)}>
-          <option value="">All material types</option>
-          {EXAM_TYPES.map((t) => <option key={t} value={t}>{EXAM_LABELS[t]}</option>)}
+        <Select aria-label={t("Material type")} value={type} onChange={(e) => setType(e.target.value)}>
+          <option value="">{t("All material types")}</option>
+          {EXAM_TYPES.map((x) => <option key={x} value={x}>{EXAM_LABELS[x]}</option>)}
         </Select>
-        <Select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value)}>
-          <option value="newest">Newest first</option>
-          <option value="popular">Most downloaded</option>
-          <option value="oldest">Oldest first</option>
+        <Select aria-label={t("Sort")} value={sort} onChange={(e) => setSort(e.target.value)}>
+          <option value="newest">{t("Newest first")}</option>
+          <option value="popular">{t("Most downloaded")}</option>
+          <option value="oldest">{t("Oldest first")}</option>
         </Select>
       </div>
 
@@ -54,8 +55,8 @@ export default function SearchPage() {
         ) : docs.loading && !docs.data ? (
           <ListSkeleton rows={6} />
         ) : docs.data && docs.data.items.length === 0 ? (
-          <EmptyState icon={SearchX} title="No results">
-            Nothing matched{q ? <> “{q}”</> : ''}. Check the spelling, try a course code like <strong>CMPS 200</strong>, or remove a filter.
+          <EmptyState icon={SearchX} title={t("No results")}>
+            {q ? t("Nothing matched “{q}”. Check the spelling, try a course code like CMPS 200, or remove a filter.", { q }) : t("Nothing matched. Check the spelling, try a course code like CMPS 200, or remove a filter.")}
           </EmptyState>
         ) : (
           <div className={cx('divide-y divide-ink-200 transition-opacity', docs.loading && 'opacity-60')}>

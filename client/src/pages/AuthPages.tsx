@@ -9,6 +9,7 @@ import { api, ApiError } from '../lib/api'
 import { useUniversities } from '../lib/catalog'
 import { useAsync, useTitle } from '../lib/hooks'
 import type { Major } from '../lib/types'
+import { t } from '../lib/i18n'
 
 function safeNext(raw: string | null): string {
   return raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : '/'
@@ -20,14 +21,14 @@ function AuthShell({ title, subtitle, children, footer }: { title: string; subti
       <aside className="hidden flex-col justify-between bg-ink-900 p-12 text-white lg:flex">
         <Logo light />
         <div>
-          <h2 className="max-w-sm text-4xl leading-tight font-semibold text-white">Every past exam you need, from the students who sat it.</h2>
+          <h2 className="max-w-sm text-4xl leading-tight font-semibold text-white">{t("Every past exam you need, from the students who sat it.")}</h2>
           <ul className="mt-8 space-y-4 text-ink-300">
-            {['Instant sign-up, no email verification', 'Upload in under a minute, live immediately', 'Hide your name any time with Privacy Mode'].map((t) => (
-              <li key={t} className="flex items-center gap-3"><CheckCircle2 className="size-5 shrink-0 text-accent-200" aria-hidden />{t}</li>
+            {[t("Instant sign-up, no email verification"), t("Upload in under a minute, live immediately"), t("Hide your name any time with Privacy Mode")].map((s) => (
+              <li key={s} className="flex items-center gap-3"><CheckCircle2 className="size-5 shrink-0 text-accent-200" aria-hidden />{s}</li>
             ))}
           </ul>
         </div>
-        <p className="text-sm text-ink-400">AUB · LAU · USJ · LU · AUST and 15 more</p>
+        <p className="text-sm text-ink-400">{t("AUB · LAU · USJ · LU · AUST and 15 more")}</p>
       </aside>
       <div className="flex items-center justify-center px-4 py-12 sm:px-8">
         <div className="w-full max-w-md">
@@ -42,7 +43,7 @@ function AuthShell({ title, subtitle, children, footer }: { title: string; subti
 }
 
 export function LoginPage() {
-  useTitle('Log in')
+  useTitle(t("Log in"))
   const { user, login } = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -62,26 +63,26 @@ export function LoginPage() {
       await login(email, password)
       navigate(next, { replace: true })
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not log in.')
+      setError(err instanceof ApiError ? err.message : t("Could not log in."))
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <AuthShell title="Welcome back" subtitle="Log in to upload and manage your materials." footer={<>New here? <Link to={`/register${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-accent-600 hover:text-accent-700">Create an account</Link></>}>
+    <AuthShell title={t("Welcome back")} subtitle={t("Log in to upload and manage your materials.")} footer={<>{t("New here?")} <Link to={`/register${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-accent-600 hover:text-accent-700">{t("Create an account")}</Link></>}>
       <form onSubmit={submit} className="space-y-6">
-        <Field label="Email">{(id) => <Input id={id} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
-        <Field label="Password">{(id) => <Input id={id} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>
+        <Field label={t("Email")}>{(id) => <Input id={id} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
+        <Field label={t("Password")}>{(id) => <Input id={id} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>
         {error && <InlineError>{error}</InlineError>}
-        <Button type="submit" size="lg" className="w-full" loading={busy}>Log in</Button>
+        <Button type="submit" size="lg" className="w-full" loading={busy}>{t("Log in")}</Button>
       </form>
     </AuthShell>
   )
 }
 
 export function RegisterPage() {
-  useTitle('Create account')
+  useTitle(t("Create account"))
   const { user, register } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
@@ -110,7 +111,7 @@ export function RegisterPage() {
         majorId: f.majorId ? Number(f.majorId) : undefined,
         graduationYear: f.graduationYear ? Number(f.graduationYear) : undefined,
       })
-      toast.success(`Welcome, ${u.fullName.split(' ')[0]}! Your account is ready.`)
+      toast.success(t("Welcome, {name}! Your account is ready.", { name: u.fullName.split(' ')[0] }))
       navigate(next, { replace: true })
     } catch (err) {
       setError(err as ApiError)
@@ -122,42 +123,42 @@ export function RegisterPage() {
   const year = new Date().getFullYear()
 
   return (
-    <AuthShell title="Create your account" subtitle="Free and instant — you can start uploading right away." footer={<>Already registered? <Link to={`/login${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-accent-600 hover:text-accent-700">Log in</Link></>}>
+    <AuthShell title={t("Create your account")} subtitle={t("Free and instant — you can start uploading right away.")} footer={<>{t("Already registered?")} <Link to={`/login${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-accent-600 hover:text-accent-700">{t("Log in")}</Link></>}>
       <form onSubmit={submit} className="space-y-6">
-        <Field label="Full name" error={fe.fullName}>{(id, d) => <Input id={id} aria-describedby={d} invalid={!!fe.fullName} autoComplete="name" required value={f.fullName} onChange={set('fullName')} />}</Field>
-        <Field label="Username" error={fe.username} hint="Letters, numbers, “_” and “.” · 3–30 characters">
+        <Field label={t("Full name")} error={fe.fullName}>{(id, d) => <Input id={id} aria-describedby={d} invalid={!!fe.fullName} autoComplete="name" required value={f.fullName} onChange={set('fullName')} />}</Field>
+        <Field label={t("Username")} error={fe.username} hint={t("Letters, numbers, “_” and “.” · 3–30 characters")}>
           {(id, d) => <Input id={id} aria-describedby={d} invalid={!!fe.username} autoComplete="username" required minLength={3} maxLength={30} pattern="[A-Za-z0-9_.]+" value={f.username} onChange={set('username')} />}
         </Field>
-        <Field label="Email" error={fe.email}>{(id, d) => <Input id={id} aria-describedby={d} invalid={!!fe.email} type="email" autoComplete="email" required value={f.email} onChange={set('email')} />}</Field>
-        <Field label="Password" error={fe.password} hint="At least 8 characters, with a letter and a digit">
+        <Field label={t("Email")} error={fe.email}>{(id, d) => <Input id={id} aria-describedby={d} invalid={!!fe.email} type="email" autoComplete="email" required value={f.email} onChange={set('email')} />}</Field>
+        <Field label={t("Password")} error={fe.password} hint={t("At least 8 characters, with a letter and a digit")}>
           {(id, d) => <Input id={id} aria-describedby={d} invalid={!!fe.password} type="password" autoComplete="new-password" required minLength={8} value={f.password} onChange={set('password')} />}
         </Field>
         <div className="space-y-6 border-t border-ink-200 pt-6">
-          <p className="text-sm text-ink-500">Optional — helps us show you relevant courses.</p>
-          <Field label="University" optional>
+          <p className="text-sm text-ink-500">{t("Optional — helps us show you relevant courses.")}</p>
+          <Field label={t("University")} optional>
             {(id) => (
               <Select id={id} value={f.universityId} onChange={set('universityId')}>
-                <option value="">Not specified</option>
+                <option value="">{t("Not specified")}</option>
                 {unis.data?.map((u) => <option key={u.id} value={u.id}>{u.shortName} — {u.name}</option>)}
               </Select>
             )}
           </Field>
           <div className="grid gap-4 sm:grid-cols-[1fr_9rem]">
-            <Field label="Major" optional>
+            <Field label={t("Major")} optional>
               {(id) => (
                 <Select id={id} value={f.majorId} disabled={!f.universityId} onChange={set('majorId')}>
-                  <option value="">{f.universityId ? 'Not specified' : 'Pick a university first'}</option>
+                  <option value="">{f.universityId ? t("Not specified") : t("Pick a university first")}</option>
                   {majors.data?.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
                 </Select>
               )}
             </Field>
-            <Field label="Graduation year" optional error={fe.graduationYear}>
+            <Field label={t("Graduation year")} optional error={fe.graduationYear}>
               {(id) => <Input id={id} type="number" min={1990} max={2045} placeholder={String(year + 1)} value={f.graduationYear} onChange={set('graduationYear')} invalid={!!fe.graduationYear} />}
             </Field>
           </div>
         </div>
         {error && !Object.keys(fe).length && <InlineError>{error.message}</InlineError>}
-        <Button type="submit" size="lg" className="w-full" loading={busy}>Create account</Button>
+        <Button type="submit" size="lg" className="w-full" loading={busy}>{t("Create account")}</Button>
       </form>
     </AuthShell>
   )

@@ -5,9 +5,10 @@ import { UniBadge, EmptyState, ErrorState, Input, ListSkeleton, PageHeader, Sele
 import { useUniversities } from '../lib/catalog'
 import { formatNumber } from '../lib/format'
 import { useTitle } from '../lib/hooks'
+import { t } from '../lib/i18n'
 
 export default function Universities() {
-  useTitle('Universities')
+  useTitle(t("Universities"))
   const { data, error, loading, reload } = useUniversities()
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<'name' | 'docs'>('name')
@@ -24,20 +25,20 @@ export default function Universities() {
 
   return (
     <div className="container-page py-12">
-      <PageHeader title="Universities" subtitle="Every Lebanese university on Prexams. Pick yours to browse majors, courses and past exams." />
+      <PageHeader title={t("Universities")} subtitle={t("Every Lebanese university on Prexams. Pick yours to browse majors, courses and past exams.")} />
 
       <div className="mt-8 grid gap-3 sm:grid-cols-[1fr_12rem_12rem]">
         <div className="relative">
           <Search className="pointer-events-none absolute top-3 start-3 size-4 text-ink-400" aria-hidden />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or acronym" aria-label="Search universities" className="ps-9" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search by name or acronym")} aria-label={t("Search universities")} className="ps-9" />
         </div>
-        <Select value={city} onChange={(e) => setCity(e.target.value)} aria-label="Filter by city">
-          <option value="">All cities</option>
+        <Select value={city} onChange={(e) => setCity(e.target.value)} aria-label={t("Filter by city")}>
+          <option value="">{t("All cities")}</option>
           {cities.map((c) => <option key={c}>{c}</option>)}
         </Select>
-        <Select value={sort} onChange={(e) => setSort(e.target.value as 'name' | 'docs')} aria-label="Sort">
-          <option value="name">A–Z</option>
-          <option value="docs">Most uploads</option>
+        <Select value={sort} onChange={(e) => setSort(e.target.value as 'name' | 'docs')} aria-label={t("Sort")}>
+          <option value="name">{t("A–Z")}</option>
+          <option value="docs">{t("Most uploads")}</option>
         </Select>
       </div>
 
@@ -46,8 +47,8 @@ export default function Universities() {
       ) : loading && !data ? (
         <ListSkeleton rows={8} />
       ) : list.length === 0 ? (
-        <EmptyState icon={GraduationCap} title="No universities match" action={<button className="text-sm font-semibold text-accent-600" onClick={() => { setQ(''); setCity('') }}>Clear filters</button>}>
-          Try a different name or acronym.
+        <EmptyState icon={GraduationCap} title={t("No universities match")} action={<button className="text-sm font-semibold text-accent-600" onClick={() => { setQ(''); setCity('') }}>{t("Clear filters")}</button>}>
+          {t("Try a different name or acronym.")}
         </EmptyState>
       ) : (
         <ul className="mt-6 divide-y divide-ink-200">
@@ -57,13 +58,13 @@ export default function Universities() {
                 <UniBadge code={u.shortName} className="w-full py-1.5" />
                 <span className="min-w-0">
                   <span className="block truncate font-semibold text-ink-900 group-hover:text-accent-600">{u.name}</span>
-                  <span className="block text-sm text-ink-500">{u.city ?? 'Lebanon'}</span>
+                  <span className="block text-sm text-ink-500">{u.city ?? t("Lebanon")}</span>
                 </span>
-                <span className="hidden text-end text-sm text-ink-500 sm:block"><strong className="block text-ink-900">{u.majorCount}</strong>majors</span>
-                <span className="hidden text-end text-sm text-ink-500 sm:block"><strong className="block text-ink-900">{formatNumber(u.courseCount)}</strong>courses</span>
+                <span className="hidden text-end text-sm text-ink-500 sm:block"><strong className="block text-ink-900">{u.majorCount}</strong>{t("majors")}</span>
+                <span className="hidden text-end text-sm text-ink-500 sm:block"><strong className="block text-ink-900">{formatNumber(u.courseCount)}</strong>{t("courses")}</span>
                 <span className="flex items-center gap-2 text-end text-sm text-ink-500">
-                  <span><strong className="block text-ink-900">{formatNumber(u.documentCount)}</strong>uploads</span>
-                  <ArrowUpRight className="size-4 text-ink-300 transition group-hover:text-accent-600" aria-hidden />
+                  <span><strong className="block text-ink-900">{formatNumber(u.documentCount)}</strong>{t("uploads")}</span>
+                  <ArrowUpRight className="size-4 text-ink-300 transition group-hover:text-accent-600 rtl:-scale-x-100" aria-hidden />
                 </span>
               </Link>
             </li>

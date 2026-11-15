@@ -10,6 +10,7 @@ import { EXAM_LABELS, EXAM_TYPES, formatBytes, formatDate, termLabel } from '../
 import { useAsync, useDebounced } from '../../lib/hooks'
 import type { AdminDocument, Course, DocumentReport, Paged } from '../../lib/types'
 import { Table } from './AdminLayout'
+import { t } from '../../lib/i18n'
 
 function ReportsModal({ doc, onClose, onChanged }: { doc: AdminDocument; onClose: () => void; onChanged: () => void }) {
   const toast = useToast()
@@ -20,23 +21,23 @@ function ReportsModal({ doc, onClose, onChanged }: { doc: AdminDocument; onClose
       reload()
       onChanged()
     } catch (e) {
-      toast.error(e instanceof ApiError ? e.message : 'Could not update the report.')
+      toast.error(e instanceof ApiError ? e.message : t("Could not update the report."))
     }
   }
   return (
-    <Modal open onClose={onClose} title={`Reports for “${doc.title}”`} size="lg">
+    <Modal open onClose={onClose} title={t("Reports for “{title}”", { title: doc.title })} size="lg">
       {error ? <ErrorState error={error} onRetry={reload} className="py-8" /> : loading && !data ? <ListSkeleton rows={2} /> : data && data.length === 0 ? (
-        <EmptyState icon={Flag} title="No reports" className="py-8">Nobody has flagged this document.</EmptyState>
+        <EmptyState icon={Flag} title={t("No reports")} className="py-8">{t("Nobody has flagged this document.")}</EmptyState>
       ) : (
         <ul className="divide-y divide-ink-200">
           {data?.map((r) => (
             <li key={r.id} className="flex items-start justify-between gap-4 py-4">
               <div className="min-w-0">
-                <p className="flex items-center gap-2 font-semibold text-ink-900">{r.reason} {r.isResolved && <Badge>Resolved</Badge>}</p>
+                <p className="flex items-center gap-2 font-semibold text-ink-900">{r.reason} {r.isResolved && <Badge>{t("Resolved")}</Badge>}</p>
                 {r.details && <p className="mt-1 text-sm text-ink-600">{r.details}</p>}
-                <p className="mt-1 text-xs text-ink-500">{formatDate(r.createdAtUtc)} · {r.reporterEmail ?? 'Guest'}</p>
+                <p className="mt-1 text-xs text-ink-500">{formatDate(r.createdAtUtc)} · {r.reporterEmail ?? t("Guest")}</p>
               </div>
-              <Button size="sm" variant="secondary" onClick={() => toggle(r)}>{r.isResolved ? 'Reopen' : 'Resolve'}</Button>
+              <Button size="sm" variant="secondary" onClick={() => toggle(r)}>{r.isResolved ? t("Reopen") : t("Resolve")}</Button>
             </li>
           ))}
         </ul>
@@ -81,11 +82,11 @@ export default function Uploads() {
     if (!deleting) return
     try {
       await api(`/api/admin/documents/${deleting.id}`, { method: 'DELETE' })
-      toast.success('Deleted the record and its file.')
+      toast.success(t("Deleted the record and its file."))
       setDeleting(null)
       list.reload()
     } catch (e) {
-      toast.error(e instanceof ApiError ? e.message : 'Could not delete.')
+      toast.error(e instanceof ApiError ? e.message : t("Could not delete."))
     }
   }
 
@@ -94,37 +95,37 @@ export default function Uploads() {
       <div className="grid items-end gap-3 md:grid-cols-4">
         <div className="relative md:col-span-2">
           <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-ink-400" aria-hidden />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, course, professor, file name, uploader name or email" aria-label="Search uploads" className="ps-9" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search title, course, professor, file name, uploader name or email")} aria-label={t("Search uploads")} className="ps-9" />
         </div>
-        <Select aria-label="University" value={uni} onChange={(e) => setUni(e.target.value)}>
-          <option value="">All universities</option>
+        <Select aria-label={t("University")} value={uni} onChange={(e) => setUni(e.target.value)}>
+          <option value="">{t("All universities")}</option>
           {unis.data?.map((u) => <option key={u.id} value={u.id}>{u.shortName}</option>)}
         </Select>
-        <Select aria-label="Course" value={courseId} disabled={!uni} onChange={(e) => setCourseId(e.target.value)}>
-          <option value="">{uni ? 'All courses' : 'Pick a university for courses'}</option>
+        <Select aria-label={t("Course")} value={courseId} disabled={!uni} onChange={(e) => setCourseId(e.target.value)}>
+          <option value="">{uni ? t("All courses") : t("Pick a university for courses")}</option>
           {courses.data?.map((c) => <option key={c.id} value={c.id}>{c.code}</option>)}
         </Select>
-        <Select aria-label="Material type" value={type} onChange={(e) => setType(e.target.value)}>
-          <option value="">All types</option>
-          {EXAM_TYPES.map((t) => <option key={t} value={t}>{EXAM_LABELS[t]}</option>)}
+        <Select aria-label={t("Material type")} value={type} onChange={(e) => setType(e.target.value)}>
+          <option value="">{t("All types")}</option>
+          {EXAM_TYPES.map((x) => <option key={x} value={x}>{EXAM_LABELS[x]}</option>)}
         </Select>
-        <label className="flex flex-col gap-1 text-xs font-semibold text-ink-600">From <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} aria-label="Uploaded from" /></label>
-        <label className="flex flex-col gap-1 text-xs font-semibold text-ink-600">To <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} aria-label="Uploaded to" /></label>
-        <label className="flex h-11 items-center gap-2 self-end text-sm text-ink-700"><input type="checkbox" checked={reported} onChange={(e) => setReported(e.target.checked)} className="size-4 accent-accent-600" />Reported only</label>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-ink-600">{t("From")} <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} aria-label={t("Uploaded from")} /></label>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-ink-600">{t("To")} <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} aria-label={t("Uploaded to")} /></label>
+        <label className="flex h-11 items-center gap-2 self-end text-sm text-ink-700"><input type="checkbox" checked={reported} onChange={(e) => setReported(e.target.checked)} className="size-4 accent-accent-600" />{t("Reported only")}</label>
       </div>
       {uploaderId && (
         <p className="mt-4 inline-flex items-center gap-2 rounded-lg bg-accent-50 px-3 py-1 text-sm text-accent-700">
-          Showing uploads from user #{uploaderId}
-          <button type="button" aria-label="Clear uploader filter" onClick={() => setParams({})}><X className="size-4" aria-hidden /></button>
+          {t("Showing uploads from user #{id}", { id: uploaderId })}
+          <button type="button" aria-label={t("Clear uploader filter")} onClick={() => setParams({})}><X className="size-4" aria-hidden /></button>
         </p>
       )}
 
       <div className="mt-6">
         {list.error ? <ErrorState error={list.error} onRetry={list.reload} /> : list.loading && !list.data ? <ListSkeleton rows={8} /> : list.data && list.data.items.length === 0 ? (
-          <EmptyState icon={Search} title="No uploads match">Adjust the filters or search term.</EmptyState>
+          <EmptyState icon={Search} title={t("No uploads match")}>{t("Adjust the filters or search term.")}</EmptyState>
         ) : (
           <div className={cx('transition-opacity', list.loading && 'opacity-60')}>
-            <Table caption="Uploads" head={['Document', 'Type', 'Uploader', 'Downloads', 'Reports', 'Date', 'Actions']}>
+            <Table caption="Uploads" head={[t("Document"), t("Type"), t("Uploader"), t("Downloads"), t("Reports"), t("Date"), t("Actions")]}>
               {list.data?.items.map((d) => (
                 <tr key={d.id} className="align-top">
                   <td className="w-72 max-w-72 min-w-56 px-4 py-3">
@@ -138,17 +139,17 @@ export default function Uploads() {
                         <span className="block font-medium text-ink-900">{d.uploaderName}</span>
                         <span className="block text-xs text-ink-500">{d.uploaderEmail}</span>
                       </>
-                    ) : <span className="text-ink-500">Guest</span>}
-                    {d.displayedAsAnonymous && <Badge className="mt-1"><EyeOff className="size-3" aria-hidden />Shown as Anonymous</Badge>}
+                    ) : <span className="text-ink-500">{t("Guest")}</span>}
+                    {d.displayedAsAnonymous && <Badge className="mt-1"><EyeOff className="size-3" aria-hidden />{t("Shown as Anonymous")}</Badge>}
                   </td>
                   <td className="px-4 py-3 text-ink-700">{d.downloadCount}</td>
-                  <td className="px-4 py-3">{d.openReportCount > 0 ? <button onClick={() => setReports(d)} className="font-semibold text-danger-600 hover:underline">{d.openReportCount} open</button> : <button onClick={() => setReports(d)} className="text-ink-400 hover:text-ink-700">None</button>}</td>
+                  <td className="px-4 py-3">{d.openReportCount > 0 ? <button onClick={() => setReports(d)} className="font-semibold text-danger-600 hover:underline">{t("{n} open", { n: d.openReportCount })}</button> : <button onClick={() => setReports(d)} className="text-ink-400 hover:text-ink-700">{t("None")}</button>}</td>
                   <td className="px-4 py-3 whitespace-nowrap text-ink-600">{formatDate(d.createdAtUtc)}</td>
                   <td className="px-4 py-3">
                     <div className="flex shrink-0 gap-1">
-                      <a href={fileUrl.download(d.id)} aria-label={`Download ${d.title}`} className="rounded-md p-2 text-ink-500 hover:bg-ink-100"><Download className="size-4" aria-hidden /></a>
-                      <button aria-label={`Edit ${d.title}`} onClick={() => setEditing(d)} className="rounded-md p-2 text-ink-500 hover:bg-ink-100"><Pencil className="size-4" aria-hidden /></button>
-                      <button aria-label={`Delete ${d.title}`} onClick={() => setDeleting(d)} className="rounded-md p-2 text-danger-600 hover:bg-danger-50"><Trash2 className="size-4" aria-hidden /></button>
+                      <a href={fileUrl.download(d.id)} aria-label={t("Download {title}", { title: d.title })} className="rounded-md p-2 text-ink-500 hover:bg-ink-100"><Download className="size-4" aria-hidden /></a>
+                      <button aria-label={t("Edit {name}", { name: d.title })} onClick={() => setEditing(d)} className="rounded-md p-2 text-ink-500 hover:bg-ink-100"><Pencil className="size-4" aria-hidden /></button>
+                      <button aria-label={t("Delete {name}", { name: d.title })} onClick={() => setDeleting(d)} className="rounded-md p-2 text-danger-600 hover:bg-danger-50"><Trash2 className="size-4" aria-hidden /></button>
                     </div>
                   </td>
                 </tr>
@@ -161,7 +162,7 @@ export default function Uploads() {
 
       {editing && <EditDocumentModal key={editing.id + (editing.updatedAtUtc ?? '')} doc={editing} endpoint={`/api/admin/documents/${editing.id}`} open onClose={() => setEditing(null)} onSaved={list.reload} />}
       {reports && <ReportsModal doc={reports} onClose={() => setReports(null)} onChanged={list.reload} />}
-      <ConfirmDialog open={!!deleting} onClose={() => setDeleting(null)} onConfirm={remove} title="Delete this upload?" message={<>“{deleting?.title}” and its file will be permanently removed from storage.</>} />
+      <ConfirmDialog open={!!deleting} onClose={() => setDeleting(null)} onConfirm={remove} title={t("Delete this upload?")} message={t("“{title}” and its file will be permanently removed from storage.", { title: deleting?.title ?? "" })} />
     </div>
   )
 }

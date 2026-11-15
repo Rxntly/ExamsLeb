@@ -6,6 +6,7 @@ import { CoursePicker } from './CoursePicker'
 import { Modal } from './overlay'
 import { useToast } from './overlay'
 import { Button, Field, InlineError, Input, Select, Textarea } from './ui'
+import { t } from '../lib/i18n'
 
 export interface EditableDocument {
   id: number
@@ -55,7 +56,7 @@ export function EditDocumentModal({
         method: 'PUT',
         body: { title, description: description || null, courseId, examType, semester, year: Number(year), professorName: professor || null, isAnonymous: anonymous },
       })
-      toast.success('Changes saved.')
+      toast.success(t("Changes saved."))
       onSaved()
       onClose()
     } catch (e) {
@@ -70,40 +71,40 @@ export function EditDocumentModal({
       open={open}
       onClose={onClose}
       size="lg"
-      title="Edit details"
+      title={t("Edit details")}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button loading={saving} disabled={!courseId || title.trim().length < 3} onClick={save}>Save changes</Button>
+          <Button variant="secondary" onClick={onClose}>{t("Cancel")}</Button>
+          <Button loading={saving} disabled={!courseId || title.trim().length < 3} onClick={save}>{t("Save changes")}</Button>
         </>
       }
     >
       <div className="space-y-6">
-        <Field label="Title" error={error?.fieldErrors.title}>{(id) => <Input id={id} value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />}</Field>
+        <Field label={t("Title")} error={error?.fieldErrors.title}>{(id) => <Input id={id} value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />}</Field>
         <CoursePicker value={courseId} onChange={setCourseId} />
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Material type">
+          <Field label={t("Material type")}>
             {(id) => (
               <Select id={id} value={examType} onChange={(e) => setExamType(e.target.value as ExamType)}>
-                {EXAM_TYPES.map((t) => <option key={t} value={t}>{EXAM_LABELS[t]}</option>)}
+                {EXAM_TYPES.map((x) => <option key={x} value={x}>{EXAM_LABELS[x]}</option>)}
               </Select>
             )}
           </Field>
-          <Field label="Semester">
+          <Field label={t("Semester")}>
             {(id) => (
               <Select id={id} value={semester} onChange={(e) => setSemester(e.target.value as Semester)}>
-                {SEMESTERS.map((s) => <option key={s}>{s}</option>)}
+                {SEMESTERS.map((s) => <option key={s} value={s}>{t(s)}</option>)}
               </Select>
             )}
           </Field>
-          <Field label="Year" error={error?.fieldErrors.year}>{(id) => <Input id={id} type="number" value={year} onChange={(e) => setYear(e.target.value)} />}</Field>
+          <Field label={t("Year")} error={error?.fieldErrors.year}>{(id) => <Input id={id} type="number" value={year} onChange={(e) => setYear(e.target.value)} />}</Field>
         </div>
-        <Field label="Professor" optional>{(id) => <Input id={id} value={professor} maxLength={150} onChange={(e) => setProfessor(e.target.value)} />}</Field>
-        <Field label="Description" optional>{(id) => <Textarea id={id} rows={3} value={description} maxLength={2000} onChange={(e) => setDescription(e.target.value)} />}</Field>
+        <Field label={t("Professor")} optional>{(id) => <Input id={id} value={professor} maxLength={150} onChange={(e) => setProfessor(e.target.value)} />}</Field>
+        <Field label={t("Description")} optional>{(id) => <Textarea id={id} rows={3} value={description} maxLength={2000} onChange={(e) => setDescription(e.target.value)} />}</Field>
         {doc.isAnonymous !== undefined && (
           <label className="flex items-center gap-3 text-sm text-ink-700">
             <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} className="size-4 accent-accent-600" />
-            Always show this upload as anonymous
+            {t("Always show this upload as anonymous")}
           </label>
         )}
         {error && !Object.keys(error.fieldErrors).length && <InlineError>{error.message}</InlineError>}
@@ -124,11 +125,11 @@ export function ReportModal({ documentId, open, onClose }: { documentId: number;
     setError('')
     try {
       await api(`/api/documents/${documentId}/report`, { method: 'POST', body: { reason, details: details || null } })
-      toast.success('Thanks — our moderators will review this document.')
+      toast.success(t("Thanks — our moderators will review this document."))
       setDetails('')
       onClose()
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Could not send the report.')
+      setError(e instanceof ApiError ? e.message : t("Could not send the report."))
     } finally {
       setBusy(false)
     }
@@ -138,19 +139,19 @@ export function ReportModal({ documentId, open, onClose }: { documentId: number;
     <Modal
       open={open}
       onClose={onClose}
-      title="Report this document"
+      title={t("Report this document")}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button loading={busy} onClick={send}>Send report</Button>
+          <Button variant="secondary" onClick={onClose}>{t("Cancel")}</Button>
+          <Button loading={busy} onClick={send}>{t("Send report")}</Button>
         </>
       }
     >
       <div className="space-y-6">
-        <Field label="What's wrong?">
-          {(id) => <Select id={id} value={reason} onChange={(e) => setReason(e.target.value)}>{REPORT_REASONS.map((r) => <option key={r}>{r}</option>)}</Select>}
+        <Field label={t("What's wrong?")}>
+          {(id) => <Select id={id} value={reason} onChange={(e) => setReason(e.target.value)}>{REPORT_REASONS.map((r) => <option key={r} value={r}>{t(r)}</option>)}</Select>}
         </Field>
-        <Field label="Details" optional hint="Tell us what a moderator should look at.">
+        <Field label={t("Details")} optional hint={t("Tell us what a moderator should look at.")}>
           {(id, d) => <Textarea id={id} aria-describedby={d} rows={4} value={details} maxLength={1000} onChange={(e) => setDetails(e.target.value)} />}
         </Field>
         {error && <InlineError>{error}</InlineError>}

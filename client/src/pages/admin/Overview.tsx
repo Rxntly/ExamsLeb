@@ -3,6 +3,7 @@ import { api } from '../../lib/api'
 import { examLabel, formatNumber } from '../../lib/format'
 import { useAsync } from '../../lib/hooks'
 import type { Analytics, DailyCount, LabelCount } from '../../lib/types'
+import { t } from '../../lib/i18n'
 
 function Metric({ label, value, hint }: { label: string; value: number | undefined; hint?: string }) {
   return (
@@ -20,7 +21,7 @@ function Bars({ title, rows, format = (s: string) => s }: { title: string; rows:
     <section>
       <h2 className="text-lg font-semibold">{title}</h2>
       {rows.length === 0 ? (
-        <p className="mt-4 text-sm text-ink-500">No data yet.</p>
+        <p className="mt-4 text-sm text-ink-500">{t("No data yet.")}</p>
       ) : (
         <ul className="mt-4 space-y-3">
           {rows.map((r) => (
@@ -69,24 +70,24 @@ export default function Overview() {
   return (
     <div className="space-y-12">
       <dl className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-5">
-        <Metric label="Total users" value={data?.totalUsers} hint={data ? `+${data.newUsersLast30Days} in 30 days` : undefined} />
-        <Metric label="Total uploads" value={data?.totalDocuments} hint={data ? `${data.guestDocuments} from guests` : undefined} />
-        <Metric label="Total downloads" value={data?.totalDownloads} />
-        <Metric label="Uploads this week" value={week} />
-        <Metric label="Unread messages" value={data?.unreadContactMessages} />
+        <Metric label={t("Total users")} value={data?.totalUsers} hint={data ? t("+{n} in 30 days", { n: data.newUsersLast30Days }) : undefined} />
+        <Metric label={t("Total uploads")} value={data?.totalDocuments} hint={data ? t("{n} from guests", { n: data.guestDocuments }) : undefined} />
+        <Metric label={t("Total downloads")} value={data?.totalDownloads} />
+        <Metric label={t("Uploads this week")} value={week} />
+        <Metric label={t("Unread messages")} value={data?.unreadContactMessages} />
       </dl>
 
       <section>
-        <h2 className="text-lg font-semibold">Uploads, last 30 days</h2>
-        <div className="mt-4">{data ? <AreaChart data={data.uploadsLast30Days} label="Uploads per day over the last 30 days" /> : <Skeleton className="h-40" />}</div>
+        <h2 className="text-lg font-semibold">{t("Uploads, last 30 days")}</h2>
+        <div className="mt-4">{data ? <AreaChart data={data.uploadsLast30Days} label={t("Uploads per day over the last 30 days")} /> : <Skeleton className="h-40" />}</div>
       </section>
 
       <div className="grid gap-12 md:grid-cols-2">
-        {data ? <Bars title="By university" rows={data.documentsByUniversity} /> : <Skeleton className="h-48" />}
-        {data ? <Bars title="By exam type" rows={data.documentsByExamType} format={examLabel} /> : <Skeleton className="h-48" />}
+        {data ? <Bars title={t("By university")} rows={data.documentsByUniversity} /> : <Skeleton className="h-48" />}
+        {data ? <Bars title={t("By exam type")} rows={data.documentsByExamType} format={examLabel} /> : <Skeleton className="h-48" />}
       </div>
 
-      {data && data.topCourses.length > 0 && <Bars title="Most uploaded-to courses" rows={data.topCourses} />}
+      {data && data.topCourses.length > 0 && <Bars title={t("Most uploaded-to courses")} rows={data.topCourses} />}
     </div>
   )
 }

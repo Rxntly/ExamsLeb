@@ -1,3 +1,4 @@
+import { t } from './i18n'
 const BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? 'http://localhost:5241').replace(/\/$/, '')
 const TOKEN_KEY = 'prexams.token'
 
@@ -41,7 +42,7 @@ function buildUrl(path: string, query?: Query): string {
 }
 
 async function toApiError(res: Response): Promise<ApiError> {
-  let message = `Request failed (${res.status}).`
+  let message = t("Request failed ({status}).", { status: res.status })
   const fieldErrors: Record<string, string> = {}
   try {
     const body = await res.json()
@@ -58,10 +59,10 @@ async function toApiError(res: Response): Promise<ApiError> {
       message = body.title
     }
   } catch {
-    if (res.status === 429) message = 'Too many requests. Please wait a moment and try again.'
-    else if (res.status === 413) message = 'That file is too large.'
+    if (res.status === 429) message = t("Too many requests. Please wait a moment and try again.")
+    else if (res.status === 413) message = t("That file is too large.")
   }
-  if (res.status === 429 && message.startsWith('Request failed')) message = 'Too many requests. Please wait a moment and try again.'
+  if (res.status === 429 && message.startsWith('Request failed')) message = t("Too many requests. Please wait a moment and try again.")
   return new ApiError(res.status, message, fieldErrors)
 }
 
@@ -88,7 +89,7 @@ export async function api<T = void>(path: string, opts: RequestOptions = {}): Pr
     })
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') throw e
-    throw new ApiError(0, `Can't reach the server at ${BASE}. Check your connection or that the API is running.`)
+    throw new ApiError(0, t("Can't reach the server at {url}. Check your connection or that the API is running.", { url: BASE }))
   }
 
   if (!res.ok) {
@@ -114,13 +115,13 @@ export function uploadForm<T>(path: string, form: FormData, onProgress?: (pct: n
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress?.(Math.round((e.loaded / e.total) * 100))
     }
-    xhr.onerror = () => reject(new ApiError(0, `Can't reach the server at ${BASE}. Check your connection or that the API is running.`))
+    xhr.onerror = () => reject(new ApiError(0, t("Can't reach the server at {url}. Check your connection or that the API is running.", { url: BASE })))
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) {
-        try { resolve(JSON.parse(xhr.responseText) as T) } catch { reject(new ApiError(xhr.status, 'Unexpected server response.')) }
+        try { resolve(JSON.parse(xhr.responseText) as T) } catch { reject(new ApiError(xhr.status, t("Unexpected server response."))) }
         return
       }
-      let message = `Upload failed (${xhr.status}).`
+      let message = t("Upload failed ({status}).", { status: xhr.status })
       const fieldErrors: Record<string, string> = {}
       try {
         const body = JSON.parse(xhr.responseText)
@@ -131,8 +132,8 @@ export function uploadForm<T>(path: string, form: FormData, onProgress?: (pct: n
           message = Object.values(fieldErrors)[0] ?? message
         } else if (body?.detail) message = body.detail
       } catch {
-        if (xhr.status === 413) message = 'That file is too large.'
-        if (xhr.status === 429) message = 'Too many uploads. Please wait a few minutes and try again.'
+        if (xhr.status === 413) message = t("That file is too large.")
+        if (xhr.status === 429) message = t("Too many uploads. Please wait a few minutes and try again.")
       }
       reject(new ApiError(xhr.status, message, fieldErrors))
     }

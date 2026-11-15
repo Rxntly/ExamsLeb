@@ -2,23 +2,20 @@
 name: Prexams Lebanon
 description: A Swiss-grid academic workspace for finding and sharing past exams.
 colors:
-  paper: "#f6f7f8"
+  indigo: "#3d52a0"
+  indigo-deep: "#2f4080"
+  periwinkle: "#7091e6"
+  slate-blue: "#8697c4"
+  mist: "#adbbda"
+  lavender: "#ede8f5"
+  navy: "#1f2c66"
+  paper: "#f5f4fa"
   sheet: "#ffffff"
-  ink: "#101418"
-  ink-soft: "#3d454d"
-  ink-mute: "#6b747d"
-  rule: "#dfe3e7"
-  rule-strong: "#c3c9cf"
-  cedar: "#0f6a55"
-  cedar-deep: "#0b5242"
-  cedar-wash: "#e6f2ee"
-  forest: "#0b3d33"
-  forest-deep: "#08302a"
-  cobalt: "#2b46c0"
-  amber: "#f5b82e"
-  violet: "#6538c9"
+  ink: "#11142e"
+  ink-soft: "#3f4462"
+  ink-mute: "#666b8a"
+  rule: "#dedbea"
   danger: "#b3261e"
-  danger-wash: "#fbeceb"
 typography:
   display:
     fontFamily: "Hanken Grotesk Variable, Noto Sans Arabic Variable, system-ui, sans-serif"
@@ -63,13 +60,13 @@ spacing:
   margin: "32px"
 components:
   button-primary:
-    backgroundColor: "{colors.cedar}"
+    backgroundColor: "{colors.indigo}"
     textColor: "{colors.sheet}"
     rounded: "{rounded.md}"
     height: "40px"
     padding: "0 16px"
   button-primary-hover:
-    backgroundColor: "{colors.cedar-deep}"
+    backgroundColor: "{colors.indigo-deep}"
   button-secondary:
     backgroundColor: "{colors.sheet}"
     textColor: "{colors.ink}"
@@ -97,7 +94,7 @@ components:
 
 # Design System: Prexams Lebanon
 
-> **Status: updated after the overhaul build** (full palette, translucent header, spring hover). The values above are the starting system, not yet verified against rendered code. After the first build, run `/impeccable document` to replace this seed with the resolved tokens. The previous look (blue/navy, Figtree and Bricolage Grotesque, rounded cards, CourseHero-style marketing density) is an anti-reference. Do not polish it.
+> **Status: updated after the overhaul build** (periwinkle palette, translucent header, spring hover, Arabic/RTL). The values above are the starting system, not yet verified against rendered code. After the first build, run `/impeccable document` to replace this seed with the resolved tokens. The previous look (blue/navy, Figtree and Bricolage Grotesque, rounded cards, CourseHero-style marketing density) is an anti-reference. Do not polish it.
 
 ## Overview
 
@@ -116,24 +113,25 @@ Hierarchy comes from scale, weight, and position on the grid, not from color or 
 
 ## Colors
 
-A full palette with named roles on a cool neutral ground. Four hues carry meaning; none is decoration.
+One family: the periwinkle-indigo palette from the brand reference, on a cool lavender-tinted neutral ground. Hue never competes; value and tint do the work.
 
-### Roles
-- **Cedar** (#0f6a55): primary actions, links, selected state, focus ring. Exam 1/2/3 tags.
-- **Forest** (#0b3d33, deep #08302a): drenched fields: the home hero and the footer. White text on it; amber for emphasis.
-- **Cobalt** (#2b46c0): midterm and final tags, popular-course bars, step 3, info.
-- **Amber** (#f5b82e): highlights, rank 1, quiz and lab tags, calls to contribute. Text on amber is Ink, never white.
-- **Violet** (#6538c9): notes and syllabus tags, university identity tiles.
-- **Danger** (#b3261e): errors and destructive actions only.
-
-University chips and avatars take a stable colour from this set (hash of the code or name), so a university is recognisable across pages.
+### Brand
+- **Indigo** (#3d52a0): primary actions, links, selected state, focus ring, the home hero field.
+- **Periwinkle** (#7091e6): secondary accent, midterm and final tags, step tiles. Text on it is Ink, never white.
+- **Slate Blue** (#8697c4): notes and syllabus tags, supporting tiles. Text on it is Ink.
+- **Mist** (#adbbda): quiet fills, quiz and lab tags, emphasis on dark fields.
+- **Lavender** (#ede8f5): washes, hero artwork, soft highlights.
+- **Navy** (#1f2c66, deeper #161f4a): footer and the darkest tiles.
 
 ### Neutral
-Paper (#f6f7f8) ground, Sheet (#ffffff) panels, Ink (#101418) text, Ink Soft (#3d454d), Ink Mute (#67707a), Rule (#dfe3e7) and Rule Strong (#c3c9cf) hairlines.
+Paper (#f5f4fa) ground, Sheet (#ffffff) panels, Ink (#11142e) text, Ink Soft (#3f4462), Ink Mute (#666b8a), Rule (#dedbea) hairlines. All neutrals are tinted toward indigo.
+
+### Semantic
+Danger (#b3261e) for errors and destructive actions only.
 
 ### Named Rules
-**The Meaning Rule.** Each hue means something (action, exam type, identity, emphasis). Never colour for decoration alone.
-**The Stripe Rule.** A four-colour flat bar (cedar, cobalt, amber, violet) tops the page and the footer. It is the one place all four appear together.
+**The One Family Rule.** No hue outside the indigo family appears in the interface except Danger. Differentiate by value, saturation and role.
+**The Stripe Rule.** A flat four-step bar (indigo, periwinkle, slate blue, mist) tops the page and the footer.
 
 ## Typography
 
@@ -224,3 +222,7 @@ Short and functional: 120 to 180ms ease-out for hover, focus, and disclosure; 22
 - **Don't** center body text or use centered hero layouts.
 - **Don't** hardcode `left`/`right`, `ml-`/`mr-`, or `text-left`/`text-right`; use logical equivalents.
 - **Don't** use shadows to separate things that do not float.
+
+## Language and direction
+
+English and Arabic are equal citizens. The active language is stored in `localStorage` (`prexams.lang`); switching reloads the page so strings and direction change together. All layout uses logical properties; directional icons flip under `rtl:`. Arabic uses Noto Sans Arabic with zero letter-spacing and no uppercase labels. Numerals stay Latin so codes, years and counts match across languages. English UI text is the translation key (`t("...")`, dictionary in `client/src/lib/ar.ts`).

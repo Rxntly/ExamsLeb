@@ -2,32 +2,33 @@ import { BarChart3, FileText, Library, Mail, Users } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { cx } from '../../components/ui'
 import { useTitle } from '../../lib/hooks'
+import { t } from '../../lib/i18n'
 
 const TABS = [
-  { to: '/admin', label: 'Overview', icon: BarChart3, end: true },
-  { to: '/admin/uploads', label: 'Uploads', icon: FileText },
-  { to: '/admin/catalog', label: 'Catalog', icon: Library },
-  { to: '/admin/users', label: 'Users', icon: Users },
-  { to: '/admin/messages', label: 'Messages', icon: Mail },
+  { to: '/admin', label: t("Overview"), icon: BarChart3, end: true },
+  { to: '/admin/uploads', label: t("Uploads"), icon: FileText },
+  { to: '/admin/catalog', label: t("Catalog"), icon: Library },
+  { to: '/admin/users', label: t("Users"), icon: Users },
+  { to: '/admin/messages', label: t("Messages"), icon: Mail },
 ]
 
 export default function AdminLayout() {
   useTitle('Admin')
   return (
     <div className="container-page py-12">
-      <h1 className="text-3xl font-semibold sm:text-4xl">Admin panel</h1>
-      <nav aria-label="Admin sections" className="mt-6 flex gap-1 overflow-x-auto border-b border-ink-200">
-        {TABS.map((t) => (
+      <h1 className="text-3xl font-semibold sm:text-4xl">{t("Admin panel")}</h1>
+      <nav aria-label={t("Admin sections")} className="mt-6 flex gap-1 overflow-x-auto border-b border-ink-200">
+        {TABS.map((tab) => (
           <NavLink
-            key={t.to}
-            to={t.to}
-            end={t.end}
+            key={tab.to}
+            to={tab.to}
+            end={tab.end}
             className={({ isActive }) =>
-              cx('-mb-px flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition', isActive ? 'border-accent-600 text-accent-700' : 'border-transparent text-ink-500 hover:text-ink-800')
+              cx('-mb-px flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition', isActive ? "border-accent-600 text-accent-700" : "border-transparent text-ink-500 hover:text-ink-800")
             }
           >
-            <t.icon className="size-4" aria-hidden />
-            {t.label}
+            <tab.icon className="size-4" aria-hidden />
+            {tab.label}
           </NavLink>
         ))}
       </nav>

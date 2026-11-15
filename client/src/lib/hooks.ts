@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError } from './api'
+import { t } from './i18n'
 
 export interface AsyncState<T> {
   data: T | undefined
@@ -27,7 +28,7 @@ export function useAsync<T>(fn: (signal: AbortSignal) => Promise<T>, deps: unkno
       })
       .catch((e: unknown) => {
         if (ctrl.signal.aborted || (e instanceof DOMException && e.name === 'AbortError')) return
-        setError(e instanceof ApiError ? e : new ApiError(0, e instanceof Error ? e.message : 'Something went wrong.'))
+        setError(e instanceof ApiError ? e : new ApiError(0, e instanceof Error ? e.message : t("Something went wrong.")))
         setLoading(false)
       })
     return () => ctrl.abort()
@@ -49,6 +50,6 @@ export function useDebounced<T>(value: T, ms = 300): T {
 
 export function useTitle(title: string) {
   useEffect(() => {
-    document.title = title ? `${title} · Prexams Lebanon` : 'Prexams Lebanon'
+    document.title = title ? `${title} · Prexams Lebanon` : t("Prexams Lebanon")
   }, [title])
 }

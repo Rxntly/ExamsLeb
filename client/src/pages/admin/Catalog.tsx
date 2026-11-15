@@ -6,21 +6,22 @@ import { api, ApiError } from '../../lib/api'
 import { invalidateUniversities } from '../../lib/catalog'
 import { useAsync } from '../../lib/hooks'
 import type { Course, Major, University } from '../../lib/types'
+import { t } from '../../lib/i18n'
 
 type Level = 'university' | 'major' | 'course'
 type Editing = { level: Level; id?: number; values: Record<string, string> } | null
 
 const FIELDS: Record<Level, Array<{ key: string; label: string; optional?: boolean; placeholder?: string; max: number }>> = {
   university: [
-    { key: 'name', label: 'Full name', placeholder: 'American University of Beirut', max: 200 },
-    { key: 'shortName', label: 'Acronym', placeholder: 'AUB', max: 20 },
-    { key: 'city', label: 'City', optional: true, max: 100 },
-    { key: 'website', label: 'Website', optional: true, placeholder: 'https://…', max: 200 },
+    { key: 'name', label: t("Full name"), placeholder: t("American University of Beirut"), max: 200 },
+    { key: 'shortName', label: t("Acronym"), placeholder: t("AUB"), max: 20 },
+    { key: 'city', label: t("City"), optional: true, max: 100 },
+    { key: 'website', label: t("Website"), optional: true, placeholder: 'https://…', max: 200 },
   ],
-  major: [{ key: 'name', label: 'Major / department name', placeholder: 'Computer Science', max: 200 }],
+  major: [{ key: 'name', label: t("Major / department name"), placeholder: t("Computer Science"), max: 200 }],
   course: [
-    { key: 'code', label: 'Course code', placeholder: 'CMPS 200', max: 30 },
-    { key: 'name', label: 'Course title', placeholder: 'Introduction to Programming', max: 250 },
+    { key: 'code', label: t("Course code"), placeholder: t("CMPS 200"), max: 30 },
+    { key: 'name', label: t("Course title"), placeholder: t("Introduction to Programming"), max: 250 },
   ],
 }
 
@@ -42,7 +43,7 @@ function FormModal({ editing, parent, onClose, onSaved }: { editing: NonNullable
     try {
       await api(`/api/admin/${path}${id ? `/${id}` : ''}`, { method: id ? 'PUT' : 'POST', body })
       invalidateUniversities()
-      toast.success(id ? 'Saved.' : 'Created.')
+      toast.success(id ? t("Saved.") : t("Created."))
       onSaved()
       onClose()
     } catch (e) {
@@ -53,7 +54,7 @@ function FormModal({ editing, parent, onClose, onSaved }: { editing: NonNullable
   }
 
   return (
-    <Modal open onClose={onClose} title={`${id ? 'Edit' : 'New'} ${level}`} footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={busy} onClick={save}>Save</Button></>}>
+    <Modal open onClose={onClose} title={id ? t("Edit {item}", { item: t(level) }) : t("New {item}", { item: t(level) })} footer={<><Button variant="secondary" onClick={onClose}>{t("Cancel")}</Button><Button loading={busy} onClick={save}>{t("Save")}</Button></>}>
       <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); void save() }}>
         {FIELDS[level].map((f) => (
           <Field key={f.key} label={f.label} optional={f.optional} error={error?.fieldErrors[f.key]}>
@@ -69,14 +70,14 @@ function FormModal({ editing, parent, onClose, onSaved }: { editing: NonNullable
 
 function Row({ selected, onSelect, onEdit, onDelete, children, label }: { selected?: boolean; onSelect?: () => void; onEdit: () => void; onDelete: () => void; children: React.ReactNode; label: string }) {
   return (
-    <li className={cx('group flex items-center gap-1 pe-2', selected ? 'bg-accent-50' : 'hover:bg-ink-50')}>
+    <li className={cx('group flex items-center gap-1 pe-2', selected ? "bg-accent-50" : "hover:bg-ink-50")}>
       {onSelect ? (
-        <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 items-center justify-between gap-2 px-4 py-3 text-start text-sm">{children}<ChevronRight className="size-4 shrink-0 text-ink-300" aria-hidden /></button>
+        <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 items-center justify-between gap-2 px-4 py-3 text-start text-sm">{children}<ChevronRight className="size-4 shrink-0 text-ink-300 rtl:rotate-180" aria-hidden /></button>
       ) : (
         <div className="flex min-w-0 flex-1 items-center justify-between gap-2 px-4 py-3 text-sm">{children}</div>
       )}
-      <button aria-label={`Edit ${label}`} onClick={onEdit} className="shrink-0 rounded-md p-2 text-ink-500 hover:bg-white hover:text-ink-800"><Pencil className="size-4" aria-hidden /></button>
-      <button aria-label={`Delete ${label}`} onClick={onDelete} className="shrink-0 rounded-md p-2 text-ink-500 hover:bg-white hover:text-danger-600"><Trash2 className="size-4" aria-hidden /></button>
+      <button aria-label={t("Edit {name}", { name: label })} onClick={onEdit} className="shrink-0 rounded-md p-2 text-ink-500 hover:bg-white hover:text-ink-800"><Pencil className="size-4" aria-hidden /></button>
+      <button aria-label={t("Delete {name}", { name: label })} onClick={onDelete} className="shrink-0 rounded-md p-2 text-ink-500 hover:bg-white hover:text-danger-600"><Trash2 className="size-4" aria-hidden /></button>
     </li>
   )
 }
@@ -111,13 +112,13 @@ export default function Catalog() {
     try {
       await api(`/api/admin/${path}/${deleting.id}`, { method: 'DELETE' })
       invalidateUniversities()
-      toast.success(`Deleted ${deleting.label}.`)
+      toast.success(t("Deleted {name}.", { name: deleting.label }))
       if (deleting.level === 'university' && uniId === deleting.id) { setUniId(null); setMajorId(null) }
       if (deleting.level === 'major' && majorId === deleting.id) setMajorId(null)
       setDeleting(null)
       refreshAll()
     } catch (e) {
-      toast.error(e instanceof ApiError ? e.message : 'Could not delete.')
+      toast.error(e instanceof ApiError ? e.message : t("Could not delete."))
       setDeleting(null)
     }
   }
@@ -130,10 +131,10 @@ export default function Catalog() {
 
   return (
     <div>
-      <p className="mb-6 text-sm text-ink-500">Select a university to manage its majors, then a major to manage its courses. Items with uploaded documents can&apos;t be deleted until those documents are removed or moved.</p>
+      <p className="mb-6 text-sm text-ink-500">{t("Select a university to manage its majors, then a major to manage its courses. Items with uploaded documents can't be deleted until those documents are removed or moved.")}</p>
       <div className="grid gap-6 lg:grid-cols-3">
-        <Column title="Universities" icon={GraduationCap} addLabel="Add" onAdd={() => setEditing({ level: 'university', values: {} })}>
-          {list(unis, 'No universities', (items) => items.map((u) => (
+        <Column title={t("Universities")} icon={GraduationCap} addLabel={t("Add")} onAdd={() => setEditing({ level: 'university', values: {} })}>
+          {list(unis, t("No universities"), (items) => items.map((u) => (
             <Row key={u.id} label={u.shortName} selected={uniId === u.id} onSelect={() => { setUniId(u.id); setMajorId(null) }}
               onEdit={() => setEditing({ level: 'university', id: u.id, values: { name: u.name, shortName: u.shortName, city: u.city ?? '', website: u.website ?? '' } })}
               onDelete={() => setDeleting({ level: 'university', id: u.id, label: u.shortName })}>
@@ -141,8 +142,8 @@ export default function Catalog() {
             </Row>
           )))}
         </Column>
-        <Column title="Majors" icon={Layers} addLabel="Add" disabled={!uniId} onAdd={() => setEditing({ level: 'major', values: {} })}>
-          {!uniId ? <p className="py-10 text-center text-sm text-ink-500">Select a university</p> : list(majors, 'No majors yet', (items) => items.map((m) => (
+        <Column title={t("Majors")} icon={Layers} addLabel={t("Add")} disabled={!uniId} onAdd={() => setEditing({ level: 'major', values: {} })}>
+          {!uniId ? <p className="py-10 text-center text-sm text-ink-500">{t("Select a university")}</p> : list(majors, t("No majors yet"), (items) => items.map((m) => (
             <Row key={m.id} label={m.name} selected={majorId === m.id} onSelect={() => setMajorId(m.id)}
               onEdit={() => setEditing({ level: 'major', id: m.id, values: { name: m.name } })}
               onDelete={() => setDeleting({ level: 'major', id: m.id, label: m.name })}>
@@ -150,19 +151,19 @@ export default function Catalog() {
             </Row>
           )))}
         </Column>
-        <Column title="Courses" icon={BookOpen} addLabel="Add" disabled={!majorId} onAdd={() => setEditing({ level: 'course', values: {} })}>
-          {!majorId ? <p className="py-10 text-center text-sm text-ink-500">Select a major</p> : list(courses, 'No courses yet', (items) => items.map((c) => (
+        <Column title={t("Courses")} icon={BookOpen} addLabel={t("Add")} disabled={!majorId} onAdd={() => setEditing({ level: 'course', values: {} })}>
+          {!majorId ? <p className="py-10 text-center text-sm text-ink-500">{t("Select a major")}</p> : list(courses, t("No courses yet"), (items) => items.map((c) => (
             <Row key={c.id} label={c.code}
               onEdit={() => setEditing({ level: 'course', id: c.id, values: { code: c.code, name: c.name } })}
               onDelete={() => setDeleting({ level: 'course', id: c.id, label: c.code })}>
-              <span className="min-w-0 break-words"><strong className="font-mono text-[0.8125rem] text-ink-900">{c.code}</strong> <span className="text-ink-600">{c.name}</span> <span className="whitespace-nowrap text-xs text-ink-500">· {c.documentCount} docs</span></span>
+              <span className="min-w-0 break-words"><strong className="font-mono text-[0.8125rem] text-ink-900">{c.code}</strong> <span className="text-ink-600">{c.name}</span> <span className="whitespace-nowrap text-xs text-ink-500">· {c.documentCount} {t("docs")}</span></span>
             </Row>
           )))}
         </Column>
       </div>
 
       {editing && <FormModal key={`${editing.level}-${editing.id ?? 'new'}`} editing={editing} parent={{ universityId: uniId ?? undefined, majorId: majorId ?? undefined }} onClose={() => setEditing(null)} onSaved={refreshAll} />}
-      <ConfirmDialog open={!!deleting} onClose={() => setDeleting(null)} onConfirm={remove} title={`Delete ${deleting?.label}?`} message={deleting?.level === 'course' ? 'This course will be removed.' : `This also removes everything beneath ${deleting?.label} (majors and courses).`} />
+      <ConfirmDialog open={!!deleting} onClose={() => setDeleting(null)} onConfirm={remove} title={t("Delete {name}?", { name: deleting?.label ?? "" })} message={deleting?.level === 'course' ? t("This course will be removed.") : t("This also removes everything beneath {name} (majors and courses).", { name: deleting?.label ?? "" })} />
     </div>
   )
 }

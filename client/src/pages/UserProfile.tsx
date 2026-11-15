@@ -9,12 +9,13 @@ import { EXAM_LABELS, EXAM_TYPES, formatDate, formatNumber } from '../lib/format
 import { useAsync, useTitle } from '../lib/hooks'
 import type { DocumentSummary, Paged, PublicProfile } from '../lib/types'
 import NotFound from './NotFound'
+import { t } from '../lib/i18n'
 
 export default function UserProfile() {
   const { username = '' } = useParams()
   const { user } = useAuth()
   const profile = useAsync((s) => api<PublicProfile>(`/api/users/${encodeURIComponent(username)}`, { signal: s }), [username, user?.id])
-  useTitle(profile.data?.fullName ?? (profile.data?.isPrivate ? 'Private profile' : 'Profile'))
+  useTitle(profile.data?.fullName ?? (profile.data?.isPrivate ? t("Private profile") : t("Profile")))
 
   const [type, setType] = useState('')
   const [courseId, setCourseId] = useState('')
@@ -48,8 +49,8 @@ export default function UserProfile() {
   if (p.isPrivate && !mine) {
     return (
       <div className="container-page">
-        <EmptyState icon={Lock} title="This user's profile is private" className="min-h-[50vh] justify-center" action={<ButtonLink to="/users" variant="secondary">Browse the community</ButtonLink>}>
-          They&apos;ve chosen to keep their details and uploads hidden.
+        <EmptyState icon={Lock} title={t("This user's profile is private")} className="min-h-[50vh] justify-center" action={<ButtonLink to="/users" variant="secondary">{t("Browse the community")}</ButtonLink>}>
+          {t("They've chosen to keep their details and uploads hidden.")}
         </EmptyState>
       </div>
     )
@@ -62,33 +63,33 @@ export default function UserProfile() {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-3xl font-semibold">{p.fullName}</h1>
-            {p.isPrivate && <Badge tone="dark"><Lock className="size-3" aria-hidden />Private — only you can see this</Badge>}
+            {p.isPrivate && <Badge tone="dark"><Lock className="size-3" aria-hidden />{t("Private — only you can see this")}</Badge>}
           </div>
           <p className="mt-1 text-ink-500">@{p.username}</p>
           <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-600">
             {p.universityShortName && <span className="inline-flex items-center gap-1"><GraduationCap className="size-4" aria-hidden />{p.universityShortName}{p.majorName ? ` · ${p.majorName}` : ''}</span>}
-            {p.graduationYear && <span>Class of {p.graduationYear}</span>}
-            {p.joinedAtUtc && <span>Joined {formatDate(p.joinedAtUtc)}</span>}
+            {p.graduationYear && <span>{t("Class of {year}", { year: p.graduationYear })}</span>}
+            {p.joinedAtUtc && <span>{t("Joined {date}", { date: formatDate(p.joinedAtUtc) })}</span>}
           </p>
           {p.bio && <p className="mt-4 max-w-2xl whitespace-pre-line text-ink-600">{p.bio}</p>}
         </div>
         <dl className="flex gap-8">
-          <div><dd className="font-display text-3xl font-semibold text-ink-900">{formatNumber(p.uploadCount)}</dd><dt className="flex items-center gap-1 text-sm text-ink-500"><FileText className="size-3.5" aria-hidden />Uploads</dt></div>
-          <div><dd className="font-display text-3xl font-semibold text-ink-900">{formatNumber(p.totalDownloads)}</dd><dt className="flex items-center gap-1 text-sm text-ink-500"><Download className="size-3.5" aria-hidden />Downloads</dt></div>
+          <div><dd className="font-display text-3xl font-semibold text-ink-900">{formatNumber(p.uploadCount)}</dd><dt className="flex items-center gap-1 text-sm text-ink-500"><FileText className="size-3.5" aria-hidden />{t("Uploads")}</dt></div>
+          <div><dd className="font-display text-3xl font-semibold text-ink-900">{formatNumber(p.totalDownloads)}</dd><dt className="flex items-center gap-1 text-sm text-ink-500"><Download className="size-3.5" aria-hidden />{t("Downloads")}</dt></div>
         </dl>
       </header>
 
       <section className="mt-8" aria-labelledby="uploads-h">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 id="uploads-h" className="text-xl font-semibold">Uploads</h2>
+          <h2 id="uploads-h" className="text-xl font-semibold">{t("Uploads")}</h2>
           <div className="flex flex-wrap gap-3">
-            <Select aria-label="Filter by course" value={courseId} onChange={(e) => setCourseId(e.target.value)} className="w-44">
-              <option value="">All courses</option>
+            <Select aria-label={t("Filter by course")} value={courseId} onChange={(e) => setCourseId(e.target.value)} className="w-44">
+              <option value="">{t("All courses")}</option>
               {courses.map(([id, code]) => <option key={id} value={id}>{code}</option>)}
             </Select>
-            <Select aria-label="Filter by material type" value={type} onChange={(e) => setType(e.target.value)} className="w-44">
-              <option value="">All types</option>
-              {EXAM_TYPES.map((t) => <option key={t} value={t}>{EXAM_LABELS[t]}</option>)}
+            <Select aria-label={t("Filter by material type")} value={type} onChange={(e) => setType(e.target.value)} className="w-44">
+              <option value="">{t("All types")}</option>
+              {EXAM_TYPES.map((x) => <option key={x} value={x}>{EXAM_LABELS[x]}</option>)}
             </Select>
           </div>
         </div>
@@ -98,8 +99,8 @@ export default function UserProfile() {
           ) : docs.loading && !docs.data ? (
             <ListSkeleton rows={4} />
           ) : docs.data && docs.data.items.length === 0 ? (
-            <EmptyState icon={FileText} title={type || courseId ? 'No uploads match these filters' : 'No public uploads yet'}>
-              {type || courseId ? 'Try clearing a filter.' : mine ? 'Uploads marked anonymous never appear on your public profile.' : `${p.fullName ?? 'This member'} hasn't shared anything publicly yet.`}
+            <EmptyState icon={FileText} title={type || courseId ? t("No uploads match these filters") : t("No public uploads yet")}>
+              {type || courseId ? t("Try clearing a filter.") : mine ? t("Uploads marked anonymous never appear on your public profile.") : t("{name} hasn't shared anything publicly yet.", { name: p.fullName ?? t("This member") })}
             </EmptyState>
           ) : (
             <div className={cx('divide-y divide-ink-200 transition-opacity', docs.loading && 'opacity-60')}>

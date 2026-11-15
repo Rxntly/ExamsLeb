@@ -7,9 +7,10 @@ import { useUniversities } from '../lib/catalog'
 import { formatDate } from '../lib/format'
 import { useAsync, useDebounced, useTitle } from '../lib/hooks'
 import type { Paged, PublicUserCard } from '../lib/types'
+import { t } from '../lib/i18n'
 
 export default function UsersPage() {
-  useTitle('Community')
+  useTitle(t("Community"))
   const [q, setQ] = useState('')
   const [uni, setUni] = useState('')
   const [page, setPage] = useState(1)
@@ -21,14 +22,14 @@ export default function UsersPage() {
 
   return (
     <div className="container-page py-12">
-      <PageHeader title="Community" subtitle="Students who share their materials publicly. Members with Privacy Mode on aren't listed." />
+      <PageHeader title={t("Community")} subtitle={t("Students who share their materials publicly. Members with Privacy Mode on aren't listed.")} />
       <div className="mt-8 grid gap-3 sm:grid-cols-[1fr_16rem]">
         <div className="relative">
           <Search className="pointer-events-none absolute top-3 start-3 size-4 text-ink-400" aria-hidden />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or username" aria-label="Search members" className="ps-9" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search by name or username")} aria-label={t("Search members")} className="ps-9" />
         </div>
-        <Select aria-label="University" value={uni} onChange={(e) => setUni(e.target.value)}>
-          <option value="">All universities</option>
+        <Select aria-label={t("University")} value={uni} onChange={(e) => setUni(e.target.value)}>
+          <option value="">{t("All universities")}</option>
           {unis.data?.map((u) => <option key={u.id} value={u.id}>{u.shortName}</option>)}
         </Select>
       </div>
@@ -39,8 +40,8 @@ export default function UsersPage() {
         ) : users.loading && !users.data ? (
           <ListSkeleton rows={8} />
         ) : users.data && users.data.items.length === 0 ? (
-          <EmptyState icon={Users} title="No members found">
-            {dq || uni ? 'No public members match these filters.' : 'No one has joined with a public profile yet.'}
+          <EmptyState icon={Users} title={t("No members found")}>
+            {dq || uni ? t("No public members match these filters.") : t("No one has joined with a public profile yet.")}
           </EmptyState>
         ) : (
           <ul className={cx('divide-y divide-ink-200 transition-opacity', users.loading && 'opacity-60')}>
@@ -54,9 +55,9 @@ export default function UsersPage() {
                       <span className="text-sm text-ink-500">@{u.username}</span>
                       {u.universityShortName && <Badge>{u.universityShortName}</Badge>}
                     </span>
-                    <span className="mt-1 block truncate text-sm text-ink-500">{u.bio ?? `Joined ${formatDate(u.joinedAtUtc)}`}</span>
+                    <span className="mt-1 block truncate text-sm text-ink-500">{u.bio ?? t("Joined {date}", { date: formatDate(u.joinedAtUtc) })}</span>
                   </span>
-                  <span className="text-end text-sm text-ink-500"><strong className="block text-ink-900">{u.uploadCount}</strong>{u.uploadCount === 1 ? 'upload' : 'uploads'}</span>
+                  <span className="text-end text-sm text-ink-500"><strong className="block text-ink-900">{u.uploadCount}</strong>{u.uploadCount === 1 ? t("upload") : t("uploads")}</span>
                 </Link>
               </li>
             ))}

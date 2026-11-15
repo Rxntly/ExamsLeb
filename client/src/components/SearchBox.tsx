@@ -7,6 +7,7 @@ import { examLabel } from '../lib/format'
 import { useDebounced } from '../lib/hooks'
 import type { Course, DocumentSummary, Paged, University } from '../lib/types'
 import { cx } from './ui'
+import { t } from '../lib/i18n'
 
 interface Hit {
   key: string
@@ -92,7 +93,7 @@ export function SearchBox({ variant = 'hero', initial = '' }: { variant?: 'hero'
         <div
           className={cx(
             'flex items-center gap-3 border bg-white transition focus-within:border-accent-600 focus-within:ring-2 focus-within:ring-accent-600/20',
-            hero ? 'h-14 rounded-lg border-ink-300 px-4' : 'h-10 rounded-lg border-ink-300 px-3',
+            hero ? "h-14 rounded-lg border-ink-300 px-4" : "h-10 rounded-lg border-ink-300 px-3",
           )}
         >
           {loading ? <Loader2 className="size-5 shrink-0 animate-spin text-ink-400" aria-hidden /> : <Search className="size-5 shrink-0 text-ink-400" aria-hidden />}
@@ -105,13 +106,13 @@ export function SearchBox({ variant = 'hero', initial = '' }: { variant?: 'hero'
             aria-expanded={showPanel}
             aria-controls={listId}
             aria-autocomplete="list"
-            placeholder={hero ? 'Course code or title' : 'Search exams and courses'}
-            aria-label="Search exams and courses"
+            placeholder={hero ? t("Course code or title") : t("Search exams and courses")}
+            aria-label={t("Search exams and courses")}
             className="min-w-0 flex-1 bg-transparent text-base text-ink-900 outline-none placeholder:text-ink-400"
           />
           {hero && (
             <button type="submit" className="hidden h-10 rounded-lg bg-accent-600 px-5 text-sm font-semibold text-white transition hover:bg-accent-700 active:translate-y-px sm:block">
-              Search
+              {t("Search")}
             </button>
           )}
         </div>
@@ -123,14 +124,14 @@ export function SearchBox({ variant = 'hero', initial = '' }: { variant?: 'hero'
           role="listbox"
           className="animate-pop absolute inset-x-0 top-full z-40 mt-2 max-h-96 overflow-y-auto rounded-xl border border-ink-200 bg-white p-2 text-start shadow-pop"
         >
-          {grouped.length === 0 && !loading && <li className="px-3 py-6 text-center text-sm text-ink-500">No matches for “{debounced}”. Press Enter to search everything.</li>}
+          {grouped.length === 0 && !loading && <li className="px-3 py-6 text-center text-sm text-ink-500">{t("No matches for “{q}”. Press Enter to search everything.", { q: debounced })}</li>}
           {grouped.map((h, i) => (
             <li key={h.key} role="option" aria-selected={i === active}>
               <button
                 type="button"
                 onMouseEnter={() => setActive(i)}
                 onClick={() => go(h.to)}
-                className={cx('flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start', i === active ? 'bg-accent-50' : 'hover:bg-ink-50')}
+                className={cx('flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start', i === active ? "bg-accent-50" : "hover:bg-ink-50")}
               >
                 <h.icon className="size-4 shrink-0 text-ink-400" aria-hidden />
                 <span className="min-w-0">

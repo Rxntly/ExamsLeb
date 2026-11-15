@@ -2,6 +2,7 @@ import { CheckCircle2, X, XCircle } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Button, cx } from './ui'
+import { t } from '../lib/i18n'
 
 /* ---------- Modal ---------- */
 
@@ -50,12 +51,12 @@ export function Modal({
         tabIndex={-1}
         className={cx(
           'animate-pop relative flex max-h-[90vh] w-full flex-col rounded-t-xl bg-white shadow-pop focus:outline-none sm:rounded-xl',
-          size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-lg',
+          size === 'lg' ? "sm:max-w-2xl" : "sm:max-w-lg",
         )}
       >
         <div className="flex items-center justify-between border-b border-ink-200 px-6 py-4">
           <h2 className="text-lg font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-2 text-ink-500 hover:bg-ink-100">
+          <button type="button" onClick={onClose} aria-label={t("Close")} className="rounded-md p-2 text-ink-500 hover:bg-ink-100">
             <X className="size-4" aria-hidden />
           </button>
         </div>
@@ -71,7 +72,7 @@ export function ConfirmDialog({
   open,
   title,
   message,
-  confirmLabel = 'Delete',
+  confirmLabel = t("Delete"),
   onConfirm,
   onClose,
 }: {
@@ -91,7 +92,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={busy}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button
             variant="danger"
@@ -130,8 +131,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const push = useCallback((kind: Toast['kind'], message: string) => {
     const id = nextId.current++
-    setToasts((t) => [...t, { id, kind, message }])
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 5000)
+    setToasts((x) => [...x, { id, kind, message }])
+    setTimeout(() => setToasts((x) => x.filter((x) => x.id !== id)), 5000)
   }, [])
 
   const api = useMemo<ToastApi>(() => ({ success: (m) => push('success', m), error: (m) => push('error', m) }), [push])
@@ -140,14 +141,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={api}>
       {children}
       <div aria-live="polite" className="pointer-events-none fixed end-4 bottom-4 z-[60] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3">
-        {toasts.map((t) => (
-          <div key={t.id} className="animate-slide-in pointer-events-auto flex items-start gap-3 rounded-xl bg-ink-900 px-4 py-3 text-sm text-white shadow-pop">
-            {t.kind === 'success' ? (
+        {toasts.map((item) => (
+          <div key={item.id} className="animate-slide-in pointer-events-auto flex items-start gap-3 rounded-xl bg-ink-900 px-4 py-3 text-sm text-white shadow-pop">
+            {item.kind === 'success' ? (
               <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-accent-200" aria-hidden />
             ) : (
               <XCircle className="mt-0.5 size-4 shrink-0 text-red-300" aria-hidden />
             )}
-            <span>{t.message}</span>
+            <span>{item.message}</span>
           </div>
         ))}
       </div>

@@ -3,6 +3,7 @@ import { forwardRef, useId, type ButtonHTMLAttributes, type InputHTMLAttributes,
 import { Link, type LinkProps } from 'react-router-dom'
 import type { ApiError } from '../lib/api'
 import { examLabel, initials } from '../lib/format'
+import { t } from '../lib/i18n'
 
 export function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(' ')
@@ -22,7 +23,7 @@ export function buttonClass(variant: Variant = 'primary', size: Size = 'md', ext
     lg: 'h-12 px-6 text-base',
   }
   const variants: Record<Variant, string> = {
-    primary: 'bg-accent-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_1px_2px_rgb(8_48_42/0.35)] hover:bg-accent-700',
+    primary: 'bg-accent-600 text-white shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_1px_2px_rgb(31_44_102/0.4)] hover:bg-accent-700',
     secondary: 'border border-ink-300 bg-white text-ink-900 hover:border-ink-400 hover:bg-ink-50',
     ghost: 'text-accent-700 hover:bg-accent-50',
     danger: 'bg-danger-600 text-white hover:bg-red-800',
@@ -91,11 +92,11 @@ export function Field({
     <div className={className}>
       <label htmlFor={id} className="mb-2 flex items-baseline justify-between text-sm font-semibold text-ink-900">
         <span>{label}</span>
-        {optional && <span className="text-xs font-normal text-ink-400">Optional</span>}
+        {optional && <span className="text-xs font-normal text-ink-400">{t("Optional")}</span>}
       </label>
       {children(id, descId)}
       {(error || hint) && (
-        <p id={descId} role={error ? 'alert' : undefined} className={cx('mt-2 text-xs', error ? 'text-danger-600' : 'text-ink-500')}>
+        <p id={descId} role={error ? 'alert' : undefined} className={cx('mt-2 text-xs', error ? "text-danger-600" : "text-ink-500")}>
           {error ?? hint}
         </p>
       )}
@@ -149,34 +150,34 @@ export function Switch({
       onClick={() => onChange(!checked)}
       className={cx(
         'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 disabled:opacity-50',
-        checked ? 'bg-accent-600' : 'bg-ink-300',
+        checked ? "bg-accent-600" : "bg-ink-300",
       )}
     >
-      <span className={cx('inline-block size-5 rounded-full bg-white shadow transition-transform duration-200', checked ? 'translate-x-5.5 rtl:-translate-x-5.5' : 'translate-x-0.5 rtl:-translate-x-0.5')} />
+      <span className={cx('inline-block size-5 rounded-full bg-white shadow transition-transform duration-200', checked ? "translate-x-5.5 rtl:-translate-x-5.5" : "translate-x-0.5 rtl:-translate-x-0.5")} />
     </button>
   )
 }
 
 /* ---------- Display ---------- */
 
-export function Badge({ children, tone = 'neutral', className }: { children: ReactNode; tone?: 'neutral' | 'accent' | 'dark' | 'danger' | 'cobalt' | 'amber' | 'violet'; className?: string }) {
+export function Badge({ children, tone = 'neutral', className }: { children: ReactNode; tone?: 'neutral' | 'accent' | 'dark' | 'danger' | 'sky' | 'mist' | 'slate'; className?: string }) {
   const tones = {
     neutral: 'border border-ink-200 bg-ink-50 text-ink-600',
     accent: 'bg-accent-50 text-accent-700',
     dark: 'bg-ink-900 text-white',
     danger: 'bg-danger-50 text-danger-600',
-    cobalt: 'bg-cobalt-50 text-cobalt-700',
-    amber: 'bg-amber-100 text-amber-700',
-    violet: 'bg-violet-50 text-violet-700',
+    sky: 'bg-sky-50 text-sky-700',
+    mist: 'bg-mist-100 text-mist-700',
+    slate: 'bg-slate-50 text-slate-700',
   }
   return <span className={cx('inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold', tones[tone], className)}>{children}</span>
 }
 
-const EXAM_TONE: Record<string, 'accent' | 'cobalt' | 'amber' | 'violet' | 'neutral'> = {
+const EXAM_TONE: Record<string, 'accent' | 'sky' | 'mist' | 'slate' | 'neutral'> = {
   Exam1: 'accent', Exam2: 'accent', Exam3: 'accent',
-  Midterm: 'cobalt', Final: 'cobalt',
-  Quiz: 'amber', Lab: 'amber',
-  Notes: 'violet', Syllabus: 'violet',
+  Midterm: 'sky', Final: 'sky',
+  Quiz: 'mist', Lab: 'mist',
+  Notes: 'slate', Syllabus: 'slate',
 }
 
 export function ExamBadge({ type }: { type: string }) {
@@ -184,10 +185,10 @@ export function ExamBadge({ type }: { type: string }) {
 }
 
 const AVATAR_TONES = [
-  'bg-accent-100 text-accent-700',
-  'bg-cobalt-100 text-cobalt-700',
-  'bg-amber-100 text-amber-700',
-  'bg-violet-100 text-violet-700',
+  "bg-accent-100 text-accent-700",
+  "bg-sky-100 text-sky-700",
+  "bg-mist-100 text-mist-700",
+  "bg-slate-100 text-slate-700",
 ]
 
 function toneFor(name: string): string {
@@ -205,7 +206,7 @@ export function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md'
   )
 }
 
-const UNI_TONES = ['bg-accent-600 text-white', 'bg-cobalt-600 text-white', 'bg-amber-400 text-ink-900', 'bg-violet-600 text-white', 'bg-forest-800 text-white']
+const UNI_TONES = ["bg-accent-600 text-white", "bg-sky-500 text-ink-900", "bg-mist-400 text-ink-900", "bg-navy-800 text-white", "bg-slate-500 text-ink-900"]
 
 /** University code chip: a stable colour per university so it is recognisable across pages. */
 export function UniBadge({ code, className }: { code: string; className?: string }) {
@@ -218,7 +219,7 @@ export function Skeleton({ className }: { className?: string }) {
   return <div className={cx('skeleton', className)} aria-hidden />
 }
 
-export function Spinner({ label = 'Loading' }: { label?: string }) {
+export function Spinner({ label = t("Loading") }: { label?: string }) {
   return (
     <span role="status" className="inline-flex items-center gap-2 text-sm text-ink-500">
       <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -254,11 +255,11 @@ export function ErrorState({ error, onRetry, className }: { error: ApiError | Er
   return (
     <div role="alert" className={cx('animate-fade-in flex flex-col items-start px-0 py-12', className)}>
       <AlertTriangle className="mb-4 size-6 text-danger-600" aria-hidden />
-      <h3 className="text-lg font-semibold">Something went wrong</h3>
+      <h3 className="text-lg font-semibold">{t("Something went wrong")}</h3>
       <p className="mt-2 max-w-md text-sm text-ink-500">{error.message}</p>
       {onRetry && (
         <Button variant="secondary" icon={RotateCw} className="mt-6" onClick={onRetry}>
-          Try again
+          {t("Try again")}
         </Button>
       )}
     </div>
@@ -277,15 +278,15 @@ export function InlineError({ children }: { children: ReactNode }) {
 export function Pagination({ page, totalPages, onChange }: { page: number; totalPages: number; onChange: (p: number) => void }) {
   if (totalPages <= 1) return null
   return (
-    <nav aria-label="Pagination" className="mt-8 flex items-center justify-between gap-4 border-t border-ink-200 pt-4">
+    <nav aria-label={t("Pagination")} className="mt-8 flex items-center justify-between gap-4 border-t border-ink-200 pt-4">
       <Button variant="ghost" size="sm" icon={ChevronLeft} className="rtl:[&>svg]:rotate-180" disabled={page <= 1} onClick={() => onChange(page - 1)}>
-        Previous
+        {t("Previous")}
       </Button>
       <span className="text-sm text-ink-500">
-        Page <strong className="text-ink-800">{page}</strong> of {totalPages}
+        {t("Page")} <strong className="text-ink-800">{page}</strong> {t("of")} {totalPages}
       </span>
       <Button variant="ghost" size="sm" disabled={page >= totalPages} onClick={() => onChange(page + 1)}>
-        Next <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
+        {t("Next")} <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
       </Button>
     </nav>
   )
@@ -305,7 +306,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function Breadcrumbs({ items }: { items: Array<{ label: string; to?: string }> }) {
   return (
-    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-ink-500">
+    <nav aria-label={t("Breadcrumb")} className="flex flex-wrap items-center gap-2 text-sm text-ink-500">
       {items.map((it, i) => (
         <span key={i} className="flex items-center gap-2">
           {i > 0 && <ChevronRight className="size-3.5 text-ink-300 rtl:rotate-180" aria-hidden />}
@@ -324,7 +325,7 @@ export function Breadcrumbs({ items }: { items: Array<{ label: string; to?: stri
 
 export function ListSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <div className="divide-y divide-ink-200" aria-busy="true" aria-label="Loading">
+    <div className="divide-y divide-ink-200" aria-busy="true" aria-label={t("Loading")}>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-4 py-4">
           <Skeleton className="h-6 w-16" />

@@ -7,6 +7,7 @@ import { ToastProvider } from './components/overlay'
 import { Button, Spinner } from './components/ui'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
+import { t } from './lib/i18n'
 
 const Universities = lazy(() => import('./pages/Universities'))
 const UniversityDetail = lazy(() => import('./pages/UniversityDetail'))
@@ -36,9 +37,9 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
     if (!this.state.error) return this.props.children
     return (
       <div role="alert" className="container-page flex min-h-[60vh] flex-col items-start justify-center">
-        <h1 className="text-3xl font-semibold">This page crashed</h1>
-        <p className="mt-2 max-w-md text-ink-500">{this.state.error.message || 'An unexpected error occurred.'}</p>
-        <Button className="mt-6" onClick={() => { this.setState({ error: null }); window.location.assign('/') }}>Reload the app</Button>
+        <h1 className="text-3xl font-semibold">{t("This page crashed")}</h1>
+        <p className="mt-2 max-w-md text-ink-500">{this.state.error.message || t("An unexpected error occurred.")}</p>
+        <Button className="mt-6" onClick={() => { this.setState({ error: null }); window.location.assign('/') }}>{t("Reload the app")}</Button>
       </div>
     )
   }
@@ -48,18 +49,18 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
 function RouteError() {
   const error = useRouteError()
   if (isRouteErrorResponse(error) && error.status === 404) return <NotFound />
-  const message = error instanceof Error ? error.message : 'An unexpected error occurred.'
+  const message = error instanceof Error ? error.message : t("An unexpected error occurred.")
   console.error(error)
   return (
     <div role="alert" className="container-page flex min-h-[60vh] flex-col items-start justify-center">
-      <h1 className="text-3xl font-semibold">Something went wrong</h1>
+      <h1 className="text-3xl font-semibold">{t("Something went wrong")}</h1>
       <p className="mt-2 max-w-md text-ink-500">{message}</p>
-      <Button className="mt-6" onClick={() => window.location.assign('/')}>Reload the app</Button>
+      <Button className="mt-6" onClick={() => window.location.assign('/')}>{t("Reload the app")}</Button>
     </div>
   )
 }
 
-const fallback = <div className="container-page flex min-h-[40vh] items-center justify-center"><Spinner label="Loading page" /></div>
+const fallback = <div className="container-page flex min-h-[40vh] items-center justify-center"><Spinner label={t("Loading page")} /></div>
 const lazyEl = (node: ReactNode) => <Suspense fallback={fallback}>{node}</Suspense>
 
 const router = createBrowserRouter([
