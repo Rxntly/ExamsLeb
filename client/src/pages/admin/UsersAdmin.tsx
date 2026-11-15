@@ -1,0 +1,100 @@
+import { Ban, FileText, RotateCcw, Search, Trash2, Users } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../../auth/AuthContext'
+import { ConfirmDialog, useToast } from '../../components/overlay'
+import { Badge, cx, EmptyState, ErrorState, Input, ListSkeleton, Pagination, Select } from '../../components/ui'
+import { api, ApiError } from '../../lib/api'
+import { formatDate } from '../../lib/format'
+import { useAsync, useDebounced } from '../../lib/hooks'
+import type { AdminUser, Paged, Role } from '../../lib/types'
+import { Table } from './AdminLayout'
+
+export default function UsersAdmin() {
+  const { user: me } = useAuth()
+  const toast = useToast()
+  const [q, setQ] = useState('')
+  const [role, setRole] = useState('')
+  const [status, setStatus] = useState('')
+  const [page, setPage] = useState(1)
+  const dq = useDebounced(q, 300)
+  useEffect(() => { setPage(1) }, [dq, role, status])
+  const [deleting, setDeleting] = useState<AdminUser | null>(null)
+
+  const list = useAsync((s) => api<Paged<AdminUser>>('/api/admin/users', { query: { search: dq, role, isActive: status, page, pageSize: 20 }, signal: s }), [dq, role, status, page])
+
+  const act = async (fn: () => Promise<unknown>, ok: string) => {
+    try {
+      await fn()
+      toast.success(ok)
+      list.reload()
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : 'That action failed.')
+    }
+  }
+
+  return (
+    <div>
+      <div className="grid gap-3 sm:grid-cols-[1fr_10rem_10rem]">
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-3 left-3 size-4 text-ink-400" aria-hidden />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, username or email" aria-label="Search users" className="pl-9" />
+        </div>
+        <Select aria-label="Role" value={role} onChange={(e) => setRole(e.target.value)}>
+          <option value="">All roles</option><option>Student</option><option>Admin</option>
+        </Select>
+        <Select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
+          <option value="">Any status</option><option value="true">Active</option><option value="false">Banned</option>
+        </Select>
+      </div>
+
+      <div className="mt-6">
+        {list.error ? <ErrorState error={list.error} onRetry={list.reload} /> : list.loading && !list.data ? <ListSkeleton rows={8} /> : list.data && list.data.items.length === 0 ? (
+          <EmptyState icon={Users} title="No users match">Adjust the filters or search term.</EmptyState>
+        ) : (
+          <div className={cx('transition-opacity', list.loading && 'opacity-60')}>
+            <Table caption="Users" head={['User', 'Role', 'Status', 'Uploads', 'Joined', 'Actions']}>
+              {list.data?.items.map((u) => {
+                const self = u.id === me?.id
+                return (
+                  <tr key={u.id} className="align-middle">
+                    <td className="py-3 pr-3">
+                      <span className="block font-semibold text-ink-900">{u.fullName} <span className="font-normal text-ink-500">@{u.username}</span></span>
+                      <span className="text-xs text-ink-500">{u.email}</span>
+                      {u.isProfilePrivate && <Badge className="ml-2">Private</Badge>}
+                    </td>
+                    <td className="px-3 py-3">
+                      <Select aria-label={`Role for ${u.fullName}`} className="h-8 w-28 text-xs" value={u.role} disabled={self}
+                        onChange={(e) => act(() => api(`/api/admin/users/${u.id}/role`, { method: 'PUT', body: { role: e.target.value as Role } }), `${u.fullName} is now ${e.target.value}.`)}>
+                        <option>Student</option><option>Admin</option>
+                      </Select>
+                    </td>
+                    <td className="px-3 py-3">{u.isActive ? <Badge tone="accent">Active</Badge> : <Badge tone="danger">Banned</Badge>}</td>
+                    <td className="px-3 py-3">
+                      {u.documentCount > 0 ? <Link to={`/admin/uploads?uploaderId=${u.id}`} className="inline-flex items-center gap-1 font-semibold text-accent-600 hover:text-accent-700"><FileText className="size-3.5" aria-hidden />{u.documentCount}</Link> : <span className="text-ink-400">0</span>}
+                    </td>
+                    <td className="px-3 py-3 whitespace-nowrap text-ink-600">{formatDate(u.createdAtUtc)}</td>
+                    <td className="py-3 pl-3">
+                      <div className="flex gap-1">
+                        <button disabled={self} aria-label={u.isActive ? `Ban ${u.fullName}` : `Unban ${u.fullName}`} title={u.isActive ? 'Ban' : 'Unban'}
+                          onClick={() => act(() => api(`/api/admin/users/${u.id}/status`, { method: 'PUT', body: { isActive: !u.isActive } }), u.isActive ? `${u.fullName} was banned.` : `${u.fullName} was reinstated.`)}
+                          className="rounded-md p-2 text-ink-500 hover:bg-ink-100 disabled:opacity-30">
+                          {u.isActive ? <Ban className="size-4" aria-hidden /> : <RotateCcw className="size-4" aria-hidden />}
+                        </button>
+                        <button disabled={self} aria-label={`Delete ${u.fullName}`} onClick={() => setDeleting(u)} className="rounded-md p-2 text-danger-600 hover:bg-danger-50 disabled:opacity-30"><Trash2 className="size-4" aria-hidden /></button>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
+            </Table>
+          </div>
+        )}
+        {list.data && <Pagination page={list.data.page} totalPages={list.data.totalPages} onChange={setPage} />}
+      </div>
+
+      <ConfirmDialog open={!!deleting} onClose={() => setDeleting(null)} title={`Delete ${deleting?.fullName}?`} message="The account is removed. Their uploads stay on the site and are shown as Anonymous."
+        onConfirm={async () => { if (deleting) { await act(() => api(`/api/admin/users/${deleting.id}`, { method: 'DELETE' }), 'User deleted.'); setDeleting(null) } }} />
+    </div>
+  )
+}

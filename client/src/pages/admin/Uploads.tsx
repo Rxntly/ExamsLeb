@@ -1,0 +1,167 @@
+import { Download, EyeOff, Flag, Pencil, Search, Trash2, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { EditDocumentModal } from '../../components/DocumentModals'
+import { ConfirmDialog, Modal, useToast } from '../../components/overlay'
+import { Badge, Button, cx, EmptyState, ErrorState, ExamBadge, Input, ListSkeleton, Pagination, Select } from '../../components/ui'
+import { api, ApiError, fileUrl } from '../../lib/api'
+import { useUniversities } from '../../lib/catalog'
+import { EXAM_LABELS, EXAM_TYPES, formatBytes, formatDate, termLabel } from '../../lib/format'
+import { useAsync, useDebounced } from '../../lib/hooks'
+import type { AdminDocument, Course, DocumentReport, Paged } from '../../lib/types'
+import { Table } from './AdminLayout'
+
+function ReportsModal({ doc, onClose, onChanged }: { doc: AdminDocument; onClose: () => void; onChanged: () => void }) {
+  const toast = useToast()
+  const { data, error, loading, reload } = useAsync((s) => api<DocumentReport[]>(`/api/admin/documents/${doc.id}/reports`, { signal: s }), [doc.id])
+  const toggle = async (r: DocumentReport) => {
+    try {
+      await api(`/api/admin/reports/${r.id}/resolved`, { method: 'PUT', body: { isResolved: !r.isResolved } })
+      reload()
+      onChanged()
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : 'Could not update the report.')
+    }
+  }
+  return (
+    <Modal open onClose={onClose} title={`Reports for “${doc.title}”`} size="lg">
+      {error ? <ErrorState error={error} onRetry={reload} className="py-8" /> : loading && !data ? <ListSkeleton rows={2} /> : data && data.length === 0 ? (
+        <EmptyState icon={Flag} title="No reports" className="py-8">Nobody has flagged this document.</EmptyState>
+      ) : (
+        <ul className="divide-y divide-ink-100">
+          {data?.map((r) => (
+            <li key={r.id} className="flex items-start justify-between gap-4 py-4">
+              <div className="min-w-0">
+                <p className="flex items-center gap-2 font-semibold text-ink-900">{r.reason} {r.isResolved && <Badge>Resolved</Badge>}</p>
+                {r.details && <p className="mt-1 text-sm text-ink-600">{r.details}</p>}
+                <p className="mt-1 text-xs text-ink-500">{formatDate(r.createdAtUtc)} · {r.reporterEmail ?? 'Guest'}</p>
+              </div>
+              <Button size="sm" variant="secondary" onClick={() => toggle(r)}>{r.isResolved ? 'Reopen' : 'Resolve'}</Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Modal>
+  )
+}
+
+export default function Uploads() {
+  const toast = useToast()
+  const [params, setParams] = useSearchParams()
+  const uploaderId = params.get('uploaderId') ?? ''
+  const unis = useUniversities()
+
+  const [q, setQ] = useState('')
+  const [uni, setUni] = useState('')
+  const [courseId, setCourseId] = useState('')
+  const [type, setType] = useState('')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const [reported, setReported] = useState(false)
+  const [page, setPage] = useState(1)
+  const dq = useDebounced(q, 300)
+  useEffect(() => { setPage(1) }, [dq, uni, courseId, type, from, to, reported, uploaderId])
+  useEffect(() => { setCourseId('') }, [uni])
+
+  const courses = useAsync((s) => (uni ? api<Course[]>('/api/courses', { query: { universityId: uni }, signal: s }) : Promise.resolve([])), [uni])
+  const list = useAsync(
+    (s) =>
+      api<Paged<AdminDocument>>('/api/admin/documents', {
+        query: { search: dq, universityId: uni, courseId, examType: type, uploaderId, createdFrom: from, createdTo: to, isReported: reported ? true : undefined, page, pageSize: 20 },
+        signal: s,
+      }),
+    [dq, uni, courseId, type, uploaderId, from, to, reported, page],
+  )
+
+  const [editing, setEditing] = useState<AdminDocument | null>(null)
+  const [deleting, setDeleting] = useState<AdminDocument | null>(null)
+  const [reports, setReports] = useState<AdminDocument | null>(null)
+
+  const remove = async () => {
+    if (!deleting) return
+    try {
+      await api(`/api/admin/documents/${deleting.id}`, { method: 'DELETE' })
+      toast.success('Deleted the record and its file.')
+      setDeleting(null)
+      list.reload()
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : 'Could not delete.')
+    }
+  }
+
+  return (
+    <div>
+      <div className="grid gap-3 md:grid-cols-4">
+        <div className="relative md:col-span-2">
+          <Search className="pointer-events-none absolute top-3 left-3 size-4 text-ink-400" aria-hidden />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, course, professor, file name, uploader name or email" aria-label="Search uploads" className="pl-9" />
+        </div>
+        <Select aria-label="University" value={uni} onChange={(e) => setUni(e.target.value)}>
+          <option value="">All universities</option>
+          {unis.data?.map((u) => <option key={u.id} value={u.id}>{u.shortName}</option>)}
+        </Select>
+        <Select aria-label="Course" value={courseId} disabled={!uni} onChange={(e) => setCourseId(e.target.value)}>
+          <option value="">{uni ? 'All courses' : 'Pick a university for courses'}</option>
+          {courses.data?.map((c) => <option key={c.id} value={c.id}>{c.code}</option>)}
+        </Select>
+        <Select aria-label="Material type" value={type} onChange={(e) => setType(e.target.value)}>
+          <option value="">All types</option>
+          {EXAM_TYPES.map((t) => <option key={t} value={t}>{EXAM_LABELS[t]}</option>)}
+        </Select>
+        <label className="flex items-center gap-2 text-sm text-ink-600">From <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} aria-label="Uploaded from" /></label>
+        <label className="flex items-center gap-2 text-sm text-ink-600">To <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} aria-label="Uploaded to" /></label>
+        <label className="flex h-10 items-center gap-2 text-sm text-ink-700"><input type="checkbox" checked={reported} onChange={(e) => setReported(e.target.checked)} className="size-4 accent-accent-600" />Reported only</label>
+      </div>
+      {uploaderId && (
+        <p className="mt-4 inline-flex items-center gap-2 rounded-lg bg-accent-50 px-3 py-1 text-sm text-accent-700">
+          Showing uploads from user #{uploaderId}
+          <button type="button" aria-label="Clear uploader filter" onClick={() => setParams({})}><X className="size-4" aria-hidden /></button>
+        </p>
+      )}
+
+      <div className="mt-6">
+        {list.error ? <ErrorState error={list.error} onRetry={list.reload} /> : list.loading && !list.data ? <ListSkeleton rows={8} /> : list.data && list.data.items.length === 0 ? (
+          <EmptyState icon={Search} title="No uploads match">Adjust the filters or search term.</EmptyState>
+        ) : (
+          <div className={cx('transition-opacity', list.loading && 'opacity-60')}>
+            <Table caption="Uploads" head={['Document', 'Type', 'Uploader', 'Downloads', 'Reports', 'Date', 'Actions']}>
+              {list.data?.items.map((d) => (
+                <tr key={d.id} className="align-top">
+                  <td className="max-w-64 py-3 pr-3">
+                    <Link to={`/documents/${d.id}`} className="block truncate font-semibold text-ink-900 hover:text-accent-600">{d.title}</Link>
+                    <span className="text-xs text-ink-500">{d.universityShortName} · {d.courseCode} · {termLabel(d.semester, d.year)} · {formatBytes(d.fileSizeBytes)}</span>
+                  </td>
+                  <td className="px-3 py-3"><ExamBadge type={d.examType} /></td>
+                  <td className="px-3 py-3">
+                    {d.uploaderId ? (
+                      <>
+                        <span className="block font-medium text-ink-900">{d.uploaderName}</span>
+                        <span className="block text-xs text-ink-500">{d.uploaderEmail}</span>
+                      </>
+                    ) : <span className="text-ink-500">Guest</span>}
+                    {d.displayedAsAnonymous && <Badge className="mt-1"><EyeOff className="size-3" aria-hidden />Shown as Anonymous</Badge>}
+                  </td>
+                  <td className="px-3 py-3 text-ink-700">{d.downloadCount}</td>
+                  <td className="px-3 py-3">{d.openReportCount > 0 ? <button onClick={() => setReports(d)} className="font-semibold text-danger-600 hover:underline">{d.openReportCount} open</button> : <button onClick={() => setReports(d)} className="text-ink-400 hover:text-ink-700">None</button>}</td>
+                  <td className="px-3 py-3 whitespace-nowrap text-ink-600">{formatDate(d.createdAtUtc)}</td>
+                  <td className="py-3 pl-3">
+                    <div className="flex gap-1">
+                      <a href={fileUrl.download(d.id)} aria-label={`Download ${d.title}`} className="rounded-md p-2 text-ink-500 hover:bg-ink-100"><Download className="size-4" aria-hidden /></a>
+                      <button aria-label={`Edit ${d.title}`} onClick={() => setEditing(d)} className="rounded-md p-2 text-ink-500 hover:bg-ink-100"><Pencil className="size-4" aria-hidden /></button>
+                      <button aria-label={`Delete ${d.title}`} onClick={() => setDeleting(d)} className="rounded-md p-2 text-danger-600 hover:bg-danger-50"><Trash2 className="size-4" aria-hidden /></button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </Table>
+          </div>
+        )}
+        {list.data && <Pagination page={list.data.page} totalPages={list.data.totalPages} onChange={setPage} />}
+      </div>
+
+      {editing && <EditDocumentModal key={editing.id + (editing.updatedAtUtc ?? '')} doc={editing} endpoint={`/api/admin/documents/${editing.id}`} open onClose={() => setEditing(null)} onSaved={list.reload} />}
+      {reports && <ReportsModal doc={reports} onClose={() => setReports(null)} onChanged={list.reload} />}
+      <ConfirmDialog open={!!deleting} onClose={() => setDeleting(null)} onConfirm={remove} title="Delete this upload?" message={<>“{deleting?.title}” and its file will be permanently removed from storage.</>} />
+    </div>
+  )
+}

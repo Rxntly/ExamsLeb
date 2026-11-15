@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/bricolage-grotesque";
+
+/*
+  Design tokens.
+  - One accent (blue). Navy "ink" is the neutral for text and dark surfaces.
+  - Spacing follows Tailwind's 4px scale; layouts use 2 / 3 / 4 / 6 / 8 / 12 / 16 / 24 only.
+*/
+@theme {
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", ui-sans-serif, sans-serif;
+
+  --color-ink-50: #f6f8fb;
+  --color-ink-100: #eceff6;
+  --color-ink-200: #dbe0ec;
+  --color-ink-300: #b9c1d4;
+  --color-ink-400: #8c97b1;
+  --color-ink-500: #636f8c;
+  --color-ink-600: #47536f;
+  --color-ink-700: #2f3a56;
+  --color-ink-800: #1b2744;
+  --color-ink-900: #0f1b36;
+  --color-ink-950: #0a1226;
+
+  --color-accent-50: #eef3ff;
+  --color-accent-100: #dbe6ff;
+  --color-accent-200: #bcd0ff;
+  --color-accent-500: #3b6cf0;
+  --color-accent-600: #2057e6;
+  --color-accent-700: #1a46bd;
+
+  --color-danger-50: #fef2f2;
+  --color-danger-600: #c62828;
+
+  --shadow-pop: 0 12px 32px -8px rgb(15 27 54 / 0.22), 0 2px 6px rgb(15 27 54 / 0.08);
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-pop: pop 0.22s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  --animate-slide-in: slide-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateX(16px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-white font-sans text-ink-800 antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1, h2, h3, h4 { @apply font-display text-ink-900; letter-spacing: -0.015em; }
+  ::selection { @apply bg-accent-100 text-ink-900; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-accent-600; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+}
+
+@layer components {
+  .skeleton {
+    @apply rounded-md bg-ink-100;
+    background-image: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.7) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+  .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+}
