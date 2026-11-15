@@ -28,7 +28,7 @@ function ReportsModal({ doc, onClose, onChanged }: { doc: AdminDocument; onClose
       {error ? <ErrorState error={error} onRetry={reload} className="py-8" /> : loading && !data ? <ListSkeleton rows={2} /> : data && data.length === 0 ? (
         <EmptyState icon={Flag} title="No reports" className="py-8">Nobody has flagged this document.</EmptyState>
       ) : (
-        <ul className="divide-y divide-ink-100">
+        <ul className="divide-y divide-ink-200">
           {data?.map((r) => (
             <li key={r.id} className="flex items-start justify-between gap-4 py-4">
               <div className="min-w-0">
@@ -91,10 +91,10 @@ export default function Uploads() {
 
   return (
     <div>
-      <div className="grid gap-3 md:grid-cols-4">
+      <div className="grid items-end gap-3 md:grid-cols-4">
         <div className="relative md:col-span-2">
-          <Search className="pointer-events-none absolute top-3 left-3 size-4 text-ink-400" aria-hidden />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, course, professor, file name, uploader name or email" aria-label="Search uploads" className="pl-9" />
+          <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-ink-400" aria-hidden />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title, course, professor, file name, uploader name or email" aria-label="Search uploads" className="ps-9" />
         </div>
         <Select aria-label="University" value={uni} onChange={(e) => setUni(e.target.value)}>
           <option value="">All universities</option>
@@ -108,9 +108,9 @@ export default function Uploads() {
           <option value="">All types</option>
           {EXAM_TYPES.map((t) => <option key={t} value={t}>{EXAM_LABELS[t]}</option>)}
         </Select>
-        <label className="flex items-center gap-2 text-sm text-ink-600">From <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} aria-label="Uploaded from" /></label>
-        <label className="flex items-center gap-2 text-sm text-ink-600">To <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} aria-label="Uploaded to" /></label>
-        <label className="flex h-10 items-center gap-2 text-sm text-ink-700"><input type="checkbox" checked={reported} onChange={(e) => setReported(e.target.checked)} className="size-4 accent-accent-600" />Reported only</label>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-ink-600">From <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} aria-label="Uploaded from" /></label>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-ink-600">To <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} aria-label="Uploaded to" /></label>
+        <label className="flex h-11 items-center gap-2 self-end text-sm text-ink-700"><input type="checkbox" checked={reported} onChange={(e) => setReported(e.target.checked)} className="size-4 accent-accent-600" />Reported only</label>
       </div>
       {uploaderId && (
         <p className="mt-4 inline-flex items-center gap-2 rounded-lg bg-accent-50 px-3 py-1 text-sm text-accent-700">
@@ -127,12 +127,12 @@ export default function Uploads() {
             <Table caption="Uploads" head={['Document', 'Type', 'Uploader', 'Downloads', 'Reports', 'Date', 'Actions']}>
               {list.data?.items.map((d) => (
                 <tr key={d.id} className="align-top">
-                  <td className="max-w-64 py-3 pr-3">
+                  <td className="w-72 max-w-72 min-w-56 px-4 py-3">
                     <Link to={`/documents/${d.id}`} className="block truncate font-semibold text-ink-900 hover:text-accent-600">{d.title}</Link>
                     <span className="text-xs text-ink-500">{d.universityShortName} · {d.courseCode} · {termLabel(d.semester, d.year)} · {formatBytes(d.fileSizeBytes)}</span>
                   </td>
-                  <td className="px-3 py-3"><ExamBadge type={d.examType} /></td>
-                  <td className="px-3 py-3">
+                  <td className="px-4 py-3"><ExamBadge type={d.examType} /></td>
+                  <td className="px-4 py-3">
                     {d.uploaderId ? (
                       <>
                         <span className="block font-medium text-ink-900">{d.uploaderName}</span>
@@ -141,11 +141,11 @@ export default function Uploads() {
                     ) : <span className="text-ink-500">Guest</span>}
                     {d.displayedAsAnonymous && <Badge className="mt-1"><EyeOff className="size-3" aria-hidden />Shown as Anonymous</Badge>}
                   </td>
-                  <td className="px-3 py-3 text-ink-700">{d.downloadCount}</td>
-                  <td className="px-3 py-3">{d.openReportCount > 0 ? <button onClick={() => setReports(d)} className="font-semibold text-danger-600 hover:underline">{d.openReportCount} open</button> : <button onClick={() => setReports(d)} className="text-ink-400 hover:text-ink-700">None</button>}</td>
-                  <td className="px-3 py-3 whitespace-nowrap text-ink-600">{formatDate(d.createdAtUtc)}</td>
-                  <td className="py-3 pl-3">
-                    <div className="flex gap-1">
+                  <td className="px-4 py-3 text-ink-700">{d.downloadCount}</td>
+                  <td className="px-4 py-3">{d.openReportCount > 0 ? <button onClick={() => setReports(d)} className="font-semibold text-danger-600 hover:underline">{d.openReportCount} open</button> : <button onClick={() => setReports(d)} className="text-ink-400 hover:text-ink-700">None</button>}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-ink-600">{formatDate(d.createdAtUtc)}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex shrink-0 gap-1">
                       <a href={fileUrl.download(d.id)} aria-label={`Download ${d.title}`} className="rounded-md p-2 text-ink-500 hover:bg-ink-100"><Download className="size-4" aria-hidden /></a>
                       <button aria-label={`Edit ${d.title}`} onClick={() => setEditing(d)} className="rounded-md p-2 text-ink-500 hover:bg-ink-100"><Pencil className="size-4" aria-hidden /></button>
                       <button aria-label={`Delete ${d.title}`} onClick={() => setDeleting(d)} className="rounded-md p-2 text-danger-600 hover:bg-danger-50"><Trash2 className="size-4" aria-hidden /></button>

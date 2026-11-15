@@ -90,7 +90,7 @@ export default function UploadPage() {
 
   return (
     <div className="container-page max-w-3xl py-12">
-      <h1 className="text-3xl font-bold sm:text-4xl">Upload material</h1>
+      <h1 className="text-3xl font-semibold sm:text-4xl">Upload material</h1>
       <p className="mt-2 text-ink-500">Share an exam, quiz or notes. It goes live the moment you submit — there&apos;s no approval queue.</p>
 
       <form onSubmit={submit} className="mt-10 space-y-12" noValidate>
@@ -185,7 +185,7 @@ export default function UploadPage() {
           </div>
         )}
 
-        <div className="flex gap-3 border-t border-ink-100 pt-6">
+        <div className="flex gap-3 border-t border-ink-200 pt-6">
           <Button type="submit" size="lg" loading={busy}>Publish upload</Button>
           <Button type="button" size="lg" variant="ghost" onClick={() => navigate(-1)} disabled={busy}>Cancel</Button>
         </div>

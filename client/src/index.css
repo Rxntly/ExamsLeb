@@ -1,39 +1,76 @@
 @import "tailwindcss";
-@import "@fontsource-variable/figtree";
-@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/hanken-grotesk";
+@import "@fontsource-variable/noto-sans-arabic";
+@import "@fontsource-variable/geist-mono";
 
 /*
-  Design tokens.
-  - One accent (blue). Navy "ink" is the neutral for text and dark surfaces.
-  - Spacing follows Tailwind's 4px scale; layouts use 2 / 3 / 4 / 6 / 8 / 12 / 16 / 24 only.
+  Design tokens: "The Reading Room Grid" (see DESIGN.md).
+  - Cool paper ground, white sheets, near-black ink, one cedar green accent.
+  - Token names (ink / accent) are kept so existing utilities resolve to the new palette.
+  - 8px base unit. Radii: 2px tags, 4px controls, 8px panels.
 */
 @theme {
-  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", ui-sans-serif, sans-serif;
+  --font-sans: "Hanken Grotesk Variable", "Noto Sans Arabic Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Hanken Grotesk Variable", "Noto Sans Arabic Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  --color-ink-50: #f6f8fb;
-  --color-ink-100: #eceff6;
-  --color-ink-200: #dbe0ec;
-  --color-ink-300: #b9c1d4;
-  --color-ink-400: #8c97b1;
-  --color-ink-500: #636f8c;
-  --color-ink-600: #47536f;
-  --color-ink-700: #2f3a56;
-  --color-ink-800: #1b2744;
-  --color-ink-900: #0f1b36;
-  --color-ink-950: #0a1226;
+  --color-paper: #f6f7f8;
+  --color-ink-50: #f6f7f8;
+  --color-ink-100: #eceef0;
+  --color-ink-200: #dfe3e7;
+  --color-ink-300: #c3c9cf;
+  --color-ink-400: #67707a;
+  --color-ink-500: #59626b;
+  --color-ink-600: #3d454d;
+  --color-ink-700: #2b3239;
+  --color-ink-800: #1a2026;
+  --color-ink-900: #101418;
+  --color-ink-950: #0b0e11;
 
-  --color-accent-50: #eef3ff;
-  --color-accent-100: #dbe6ff;
-  --color-accent-200: #bcd0ff;
-  --color-accent-500: #3b6cf0;
-  --color-accent-600: #2057e6;
-  --color-accent-700: #1a46bd;
+  --color-accent-50: #e6f2ee;
+  --color-accent-100: #cfe6de;
+  --color-accent-200: #a6d0c3;
+  --color-accent-500: #1a8068;
+  --color-accent-600: #0f6a55;
+  --color-accent-700: #0b5242;
 
-  --color-danger-50: #fef2f2;
-  --color-danger-600: #c62828;
+  --color-forest-100: #cfe3dc;
+  --color-forest-800: #0b3d33;
+  --color-forest-900: #08302a;
+  --color-forest-950: #052019;
 
-  --shadow-pop: 0 12px 32px -8px rgb(15 27 54 / 0.22), 0 2px 6px rgb(15 27 54 / 0.08);
+  --color-cobalt-50: #eaefff;
+  --color-cobalt-100: #d3dcff;
+  --color-cobalt-500: #3b5bdb;
+  --color-cobalt-600: #2b46c0;
+  --color-cobalt-700: #213699;
+
+  --color-amber-50: #fff6dd;
+  --color-amber-100: #ffe9a8;
+  --color-amber-400: #f5b82e;
+  --color-amber-500: #e9a30f;
+  --color-amber-700: #8a5a00;
+
+  --color-violet-50: #f1ebff;
+  --color-violet-100: #e0d3ff;
+  --color-violet-500: #7a4de0;
+  --color-violet-600: #6538c9;
+  --color-violet-700: #4f2aa3;
+
+  --color-danger-50: #fbeceb;
+  --color-danger-600: #b3261e;
+
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 4px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+
+  --shadow-sheet: 0 1px 2px rgb(16 20 24 / 0.04);
+  --shadow-pop: 0 8px 24px -8px rgb(16 20 24 / 0.16), 0 1px 3px rgb(16 20 24 / 0.08);
+
+  --ease-spring: linear(0, 0.18 5%, 0.58 12%, 0.86 20%, 1.03 30%, 1.06 38%, 1.03 50%, 0.995 64%, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   --animate-fade-up: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-fade-in: fade-in 0.25s ease-out both;
@@ -66,26 +103,61 @@
 @layer base {
   html { scroll-behavior: smooth; }
   body {
-    @apply bg-white font-sans text-ink-800 antialiased;
-    font-feature-settings: "ss01", "cv11";
+    @apply bg-paper font-sans text-ink-800 antialiased;
+    font-feature-settings: "tnum" 1;
+    font-variant-numeric: tabular-nums;
   }
-  h1, h2, h3, h4 { @apply font-display text-ink-900; letter-spacing: -0.015em; }
+  h1, h2, h3, h4 { @apply font-display text-ink-900 text-balance; letter-spacing: -0.02em; }
+  h1 { letter-spacing: -0.035em; }
+  h3, h4 { letter-spacing: -0.005em; }
+  :lang(ar) h1, :lang(ar) h2, :lang(ar) h3, :lang(ar) h4, :lang(ar) { letter-spacing: 0; }
   ::selection { @apply bg-accent-100 text-ink-900; }
+  input, textarea { caret-color: var(--color-accent-600); }
+  * { scrollbar-color: var(--color-ink-300) transparent; }
+  a { text-underline-offset: 3px; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-accent-600; }
   button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 @layer components {
   .skeleton {
-    @apply rounded-md bg-ink-100;
+    @apply rounded-sm bg-ink-100;
     background-image: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.7) 50%, transparent 100%);
     background-size: 200% 100%;
     animation: var(--animate-shimmer);
   }
-  .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .container-page { @apply mx-auto w-full max-w-[1200px] px-4 sm:px-8; }
+  .label { @apply text-xs font-semibold tracking-[0.04em] text-ink-500 uppercase; }
+  .label:lang(ar) { letter-spacing: 0; text-transform: none; }
+  .sheet { @apply rounded-xl border border-ink-200 bg-white shadow-sheet; }
+  /* Translucent chrome: content scrolls under it. Solid when transparency is reduced. */
+  .material {
+    background: rgb(255 255 255 / 0.72);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+  }
+  /* Lift on hover with a spring; responds instantly on press. */
+  .lift { transition: transform 0.55s var(--ease-spring), box-shadow 0.3s var(--ease-out-expo), background-color 0.15s; }
+  .lift:hover { transform: translateY(-3px); box-shadow: var(--shadow-pop); }
+  .lift:active { transform: scale(0.985); transition-duration: 0.08s; }
+  .stripe { background: linear-gradient(90deg, var(--color-accent-600) 0 25%, var(--color-cobalt-500) 25% 50%, var(--color-amber-400) 50% 75%, var(--color-violet-500) 75% 100%); }
 }
 
+@media (prefers-reduced-transparency: reduce) {
+  .material { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .sheet { border-color: var(--color-ink-400); }
+}
+
+@keyframes settle {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.settle { animation: settle 0.9s var(--ease-spring) both; animation-delay: calc(var(--i, 0) * 70ms); }
+
 @media (prefers-reduced-motion: reduce) {
+  .lift:hover { transform: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

@@ -35,8 +35,8 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
   render() {
     if (!this.state.error) return this.props.children
     return (
-      <div role="alert" className="container-page flex min-h-[60vh] flex-col items-center justify-center text-center">
-        <h1 className="text-3xl font-bold">This page crashed</h1>
+      <div role="alert" className="container-page flex min-h-[60vh] flex-col items-start justify-center">
+        <h1 className="text-3xl font-semibold">This page crashed</h1>
         <p className="mt-2 max-w-md text-ink-500">{this.state.error.message || 'An unexpected error occurred.'}</p>
         <Button className="mt-6" onClick={() => { this.setState({ error: null }); window.location.assign('/') }}>Reload the app</Button>
       </div>
@@ -51,8 +51,8 @@ function RouteError() {
   const message = error instanceof Error ? error.message : 'An unexpected error occurred.'
   console.error(error)
   return (
-    <div role="alert" className="container-page flex min-h-[60vh] flex-col items-center justify-center text-center">
-      <h1 className="text-3xl font-bold">Something went wrong</h1>
+    <div role="alert" className="container-page flex min-h-[60vh] flex-col items-start justify-center">
+      <h1 className="text-3xl font-semibold">Something went wrong</h1>
       <p className="mt-2 max-w-md text-ink-500">{message}</p>
       <Button className="mt-6" onClick={() => window.location.assign('/')}>Reload the app</Button>
     </div>

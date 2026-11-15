@@ -57,11 +57,11 @@ export default function UserProfile() {
 
   return (
     <div className="container-page py-12">
-      <header className="flex flex-wrap items-start gap-6 border-b border-ink-100 pb-8">
+      <header className="flex flex-wrap items-start gap-6 border-b border-ink-200 pb-8">
         <Avatar name={p.fullName ?? p.username} size="lg" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-3xl font-bold">{p.fullName}</h1>
+            <h1 className="text-3xl font-semibold">{p.fullName}</h1>
             {p.isPrivate && <Badge tone="dark"><Lock className="size-3" aria-hidden />Private — only you can see this</Badge>}
           </div>
           <p className="mt-1 text-ink-500">@{p.username}</p>
@@ -73,14 +73,14 @@ export default function UserProfile() {
           {p.bio && <p className="mt-4 max-w-2xl whitespace-pre-line text-ink-600">{p.bio}</p>}
         </div>
         <dl className="flex gap-8">
-          <div><dd className="font-display text-3xl font-bold text-ink-900">{formatNumber(p.uploadCount)}</dd><dt className="flex items-center gap-1 text-sm text-ink-500"><FileText className="size-3.5" aria-hidden />Uploads</dt></div>
-          <div><dd className="font-display text-3xl font-bold text-ink-900">{formatNumber(p.totalDownloads)}</dd><dt className="flex items-center gap-1 text-sm text-ink-500"><Download className="size-3.5" aria-hidden />Downloads</dt></div>
+          <div><dd className="font-display text-3xl font-semibold text-ink-900">{formatNumber(p.uploadCount)}</dd><dt className="flex items-center gap-1 text-sm text-ink-500"><FileText className="size-3.5" aria-hidden />Uploads</dt></div>
+          <div><dd className="font-display text-3xl font-semibold text-ink-900">{formatNumber(p.totalDownloads)}</dd><dt className="flex items-center gap-1 text-sm text-ink-500"><Download className="size-3.5" aria-hidden />Downloads</dt></div>
         </dl>
       </header>
 
       <section className="mt-8" aria-labelledby="uploads-h">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 id="uploads-h" className="text-xl font-bold">Uploads</h2>
+          <h2 id="uploads-h" className="text-xl font-semibold">Uploads</h2>
           <div className="flex flex-wrap gap-3">
             <Select aria-label="Filter by course" value={courseId} onChange={(e) => setCourseId(e.target.value)} className="w-44">
               <option value="">All courses</option>
@@ -102,7 +102,7 @@ export default function UserProfile() {
               {type || courseId ? 'Try clearing a filter.' : mine ? 'Uploads marked anonymous never appear on your public profile.' : `${p.fullName ?? 'This member'} hasn't shared anything publicly yet.`}
             </EmptyState>
           ) : (
-            <div className={cx('divide-y divide-ink-100 transition-opacity', docs.loading && 'opacity-60')}>
+            <div className={cx('divide-y divide-ink-200 transition-opacity', docs.loading && 'opacity-60')}>
               {docs.data?.items.map((d) => <DocumentRow key={d.id} doc={d} />)}
             </div>
           )}

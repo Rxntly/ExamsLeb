@@ -49,18 +49,18 @@ export function Modal({
         aria-label={title}
         tabIndex={-1}
         className={cx(
-          'animate-pop relative flex max-h-[90vh] w-full flex-col rounded-t-2xl bg-white shadow-pop focus:outline-none sm:rounded-2xl',
+          'animate-pop relative flex max-h-[90vh] w-full flex-col rounded-t-xl bg-white shadow-pop focus:outline-none sm:rounded-xl',
           size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-lg',
         )}
       >
-        <div className="flex items-center justify-between border-b border-ink-100 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-ink-200 px-6 py-4">
           <h2 className="text-lg font-semibold">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-2 text-ink-500 hover:bg-ink-100">
             <X className="size-4" aria-hidden />
           </button>
         </div>
         <div className="overflow-y-auto px-6 py-6">{children}</div>
-        {footer && <div className="flex justify-end gap-3 border-t border-ink-100 px-6 py-4">{footer}</div>}
+        {footer && <div className="flex justify-end gap-3 border-t border-ink-200 px-6 py-4">{footer}</div>}
       </div>
     </div>,
     document.body,
@@ -139,7 +139,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed right-4 bottom-4 z-[60] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3">
+      <div aria-live="polite" className="pointer-events-none fixed end-4 bottom-4 z-[60] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-3">
         {toasts.map((t) => (
           <div key={t.id} className="animate-slide-in pointer-events-auto flex items-start gap-3 rounded-xl bg-ink-900 px-4 py-3 text-sm text-white shadow-pop">
             {t.kind === 'success' ? (

@@ -1,7 +1,7 @@
 import { BookOpen, ChevronRight, GraduationCap, Layers, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { ConfirmDialog, Modal, useToast } from '../../components/overlay'
-import { Badge, Button, cx, EmptyState, ErrorState, Field, InlineError, Input, ListSkeleton } from '../../components/ui'
+import { UniBadge, Button, cx, EmptyState, ErrorState, Field, InlineError, Input, ListSkeleton } from '../../components/ui'
 import { api, ApiError } from '../../lib/api'
 import { invalidateUniversities } from '../../lib/catalog'
 import { useAsync } from '../../lib/hooks'
@@ -69,22 +69,22 @@ function FormModal({ editing, parent, onClose, onSaved }: { editing: NonNullable
 
 function Row({ selected, onSelect, onEdit, onDelete, children, label }: { selected?: boolean; onSelect?: () => void; onEdit: () => void; onDelete: () => void; children: React.ReactNode; label: string }) {
   return (
-    <li className={cx('group flex items-center gap-2 border-l-2 pr-1', selected ? 'border-accent-600 bg-accent-50' : 'border-transparent hover:bg-ink-50')}>
+    <li className={cx('group flex items-center gap-1 pe-2', selected ? 'bg-accent-50' : 'hover:bg-ink-50')}>
       {onSelect ? (
-        <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-3 text-left text-sm">{children}<ChevronRight className="size-4 shrink-0 text-ink-300" aria-hidden /></button>
+        <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 items-center justify-between gap-2 px-4 py-3 text-start text-sm">{children}<ChevronRight className="size-4 shrink-0 text-ink-300" aria-hidden /></button>
       ) : (
-        <div className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-3 text-sm">{children}</div>
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-2 px-4 py-3 text-sm">{children}</div>
       )}
-      <button aria-label={`Edit ${label}`} onClick={onEdit} className="rounded-md p-2 text-ink-400 hover:bg-white hover:text-ink-800"><Pencil className="size-4" aria-hidden /></button>
-      <button aria-label={`Delete ${label}`} onClick={onDelete} className="rounded-md p-2 text-ink-400 hover:bg-white hover:text-danger-600"><Trash2 className="size-4" aria-hidden /></button>
+      <button aria-label={`Edit ${label}`} onClick={onEdit} className="shrink-0 rounded-md p-2 text-ink-500 hover:bg-white hover:text-ink-800"><Pencil className="size-4" aria-hidden /></button>
+      <button aria-label={`Delete ${label}`} onClick={onDelete} className="shrink-0 rounded-md p-2 text-ink-500 hover:bg-white hover:text-danger-600"><Trash2 className="size-4" aria-hidden /></button>
     </li>
   )
 }
 
 function Column({ title, icon: Icon, onAdd, addLabel, disabled, children }: { title: string; icon: typeof Layers; onAdd?: () => void; addLabel: string; disabled?: boolean; children: React.ReactNode }) {
   return (
-    <section className="min-w-0" aria-label={title}>
-      <div className="flex items-center justify-between border-b border-ink-100 pb-3">
+    <section className="sheet min-w-0 p-4" aria-label={title}>
+      <div className="flex min-h-12 items-center justify-between gap-2 border-b border-ink-200 pb-3">
         <h2 className="flex items-center gap-2 text-base font-semibold"><Icon className="size-4 text-accent-600" aria-hidden />{title}</h2>
         {onAdd && <Button size="sm" variant="secondary" icon={Plus} onClick={onAdd} disabled={disabled}>{addLabel}</Button>}
       </div>
@@ -126,18 +126,18 @@ export default function Catalog() {
     state.error ? <ErrorState error={state.error} onRetry={state.reload} className="py-8" />
     : state.loading && !state.data ? <ListSkeleton rows={4} />
     : state.data && state.data.length === 0 ? <EmptyState icon={BookOpen} title={empty} className="py-10" />
-    : <ul className="divide-y divide-ink-100">{render(state.data ?? [])}</ul>
+    : <ul className="divide-y divide-ink-200">{render(state.data ?? [])}</ul>
 
   return (
     <div>
       <p className="mb-6 text-sm text-ink-500">Select a university to manage its majors, then a major to manage its courses. Items with uploaded documents can&apos;t be deleted until those documents are removed or moved.</p>
-      <div className="grid gap-8 lg:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-3">
         <Column title="Universities" icon={GraduationCap} addLabel="Add" onAdd={() => setEditing({ level: 'university', values: {} })}>
           {list(unis, 'No universities', (items) => items.map((u) => (
             <Row key={u.id} label={u.shortName} selected={uniId === u.id} onSelect={() => { setUniId(u.id); setMajorId(null) }}
               onEdit={() => setEditing({ level: 'university', id: u.id, values: { name: u.name, shortName: u.shortName, city: u.city ?? '', website: u.website ?? '' } })}
               onDelete={() => setDeleting({ level: 'university', id: u.id, label: u.shortName })}>
-              <span className="min-w-0"><Badge tone="dark">{u.shortName}</Badge> <span className="ml-1 truncate text-ink-700">{u.name}</span></span>
+              <span className="flex min-w-0 items-center gap-2"><UniBadge code={u.shortName} className="shrink-0" /><span className="line-clamp-2 min-w-0 break-words text-ink-700" title={u.name}>{u.name}</span></span>
             </Row>
           )))}
         </Column>
@@ -146,7 +146,7 @@ export default function Catalog() {
             <Row key={m.id} label={m.name} selected={majorId === m.id} onSelect={() => setMajorId(m.id)}
               onEdit={() => setEditing({ level: 'major', id: m.id, values: { name: m.name } })}
               onDelete={() => setDeleting({ level: 'major', id: m.id, label: m.name })}>
-              <span className="min-w-0 truncate text-ink-800">{m.name} <span className="text-xs text-ink-400">· {m.courseCount}</span></span>
+              <span className="line-clamp-2 min-w-0 break-words text-ink-800">{m.name} <span className="text-xs text-ink-500">· {m.courseCount}</span></span>
             </Row>
           )))}
         </Column>
@@ -155,7 +155,7 @@ export default function Catalog() {
             <Row key={c.id} label={c.code}
               onEdit={() => setEditing({ level: 'course', id: c.id, values: { code: c.code, name: c.name } })}
               onDelete={() => setDeleting({ level: 'course', id: c.id, label: c.code })}>
-              <span className="min-w-0 truncate"><strong className="text-ink-900">{c.code}</strong> <span className="text-ink-600">{c.name}</span> <span className="text-xs text-ink-400">· {c.documentCount} docs</span></span>
+              <span className="min-w-0 break-words"><strong className="font-mono text-[0.8125rem] text-ink-900">{c.code}</strong> <span className="text-ink-600">{c.name}</span> <span className="whitespace-nowrap text-xs text-ink-500">· {c.documentCount} docs</span></span>
             </Row>
           )))}
         </Column>

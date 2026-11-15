@@ -143,7 +143,7 @@ function PasswordForm() {
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="grid gap-6 border-t border-ink-100 py-10 lg:grid-cols-[14rem_1fr]">
+    <section aria-labelledby={id} className="grid gap-6 border-t border-ink-200 py-10 lg:grid-cols-[14rem_1fr]">
       <h2 id={id} className="text-lg font-semibold">{title}</h2>
       <div>{children}</div>
     </section>
@@ -157,7 +157,7 @@ export default function SettingsPage() {
 
   return (
     <div className="container-page max-w-4xl py-12">
-      <h1 className="text-3xl font-bold sm:text-4xl">Settings</h1>
+      <h1 className="text-3xl font-semibold sm:text-4xl">Settings</h1>
       <p className="mt-2 text-ink-500">Signed in as {user.email}</p>
       <div className="mt-8">
         <Section id="h-profile" title="Profile"><ProfileForm user={user} /></Section>

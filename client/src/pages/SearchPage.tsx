@@ -28,7 +28,7 @@ export default function SearchPage() {
 
   return (
     <div className="container-page py-12">
-      <h1 className="text-3xl font-bold sm:text-4xl">{q ? <>Results for “{q}”</> : 'All uploads'}</h1>
+      <h1 className="text-3xl font-semibold sm:text-4xl">{q ? <>Results for “{q}”</> : 'All uploads'}</h1>
       <div className="mt-6 max-w-2xl"><SearchBox key={q} variant="compact" initial={q} /></div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -58,7 +58,7 @@ export default function SearchPage() {
             Nothing matched{q ? <> “{q}”</> : ''}. Check the spelling, try a course code like <strong>CMPS 200</strong>, or remove a filter.
           </EmptyState>
         ) : (
-          <div className={cx('divide-y divide-ink-100 transition-opacity', docs.loading && 'opacity-60')}>
+          <div className={cx('divide-y divide-ink-200 transition-opacity', docs.loading && 'opacity-60')}>
             {docs.data?.items.map((d) => <DocumentRow key={d.id} doc={d} />)}
           </div>
         )}

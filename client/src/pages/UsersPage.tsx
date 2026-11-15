@@ -24,8 +24,8 @@ export default function UsersPage() {
       <PageHeader title="Community" subtitle="Students who share their materials publicly. Members with Privacy Mode on aren't listed." />
       <div className="mt-8 grid gap-3 sm:grid-cols-[1fr_16rem]">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-3 left-3 size-4 text-ink-400" aria-hidden />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or username" aria-label="Search members" className="pl-9" />
+          <Search className="pointer-events-none absolute top-3 start-3 size-4 text-ink-400" aria-hidden />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or username" aria-label="Search members" className="ps-9" />
         </div>
         <Select aria-label="University" value={uni} onChange={(e) => setUni(e.target.value)}>
           <option value="">All universities</option>
@@ -43,7 +43,7 @@ export default function UsersPage() {
             {dq || uni ? 'No public members match these filters.' : 'No one has joined with a public profile yet.'}
           </EmptyState>
         ) : (
-          <ul className={cx('divide-y divide-ink-100 transition-opacity', users.loading && 'opacity-60')}>
+          <ul className={cx('divide-y divide-ink-200 transition-opacity', users.loading && 'opacity-60')}>
             {users.data?.items.map((u) => (
               <li key={u.username}>
                 <Link to={`/users/${u.username}`} className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 py-4">
@@ -56,7 +56,7 @@ export default function UsersPage() {
                     </span>
                     <span className="mt-1 block truncate text-sm text-ink-500">{u.bio ?? `Joined ${formatDate(u.joinedAtUtc)}`}</span>
                   </span>
-                  <span className="text-right text-sm text-ink-500"><strong className="block text-ink-900">{u.uploadCount}</strong>{u.uploadCount === 1 ? 'upload' : 'uploads'}</span>
+                  <span className="text-end text-sm text-ink-500"><strong className="block text-ink-900">{u.uploadCount}</strong>{u.uploadCount === 1 ? 'upload' : 'uploads'}</span>
                 </Link>
               </li>
             ))}

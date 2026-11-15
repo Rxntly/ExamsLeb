@@ -8,7 +8,7 @@ function Metric({ label, value, hint }: { label: string; value: number | undefin
   return (
     <div>
       <dt className="text-sm text-ink-500">{label}</dt>
-      <dd className="mt-1 font-display text-3xl font-bold text-ink-900">{value === undefined ? <Skeleton className="h-9 w-20" /> : formatNumber(value)}</dd>
+      <dd className="mt-1 font-display text-3xl font-semibold text-ink-900">{value === undefined ? <Skeleton className="h-9 w-20" /> : formatNumber(value)}</dd>
       {hint && <p className="mt-1 text-xs text-ink-400">{hint}</p>}
     </div>
   )
@@ -29,7 +29,7 @@ function Bars({ title, rows, format = (s: string) => s }: { title: string; rows:
               <span className="h-2 overflow-hidden rounded-full bg-ink-100">
                 <span className="block h-full origin-left animate-[bar-grow_0.7s_cubic-bezier(0.2,0.7,0.2,1)_both] rounded-full bg-accent-600" style={{ width: `${(r.count / max) * 100}%` }} />
               </span>
-              <span className="text-right font-semibold text-ink-900">{r.count}</span>
+              <span className="text-end font-semibold text-ink-900">{r.count}</span>
             </li>
           ))}
         </ul>

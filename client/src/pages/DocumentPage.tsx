@@ -90,7 +90,7 @@ export default function DocumentPage() {
             <ExamBadge type={doc.examType} />
             <Badge>{termLabel(doc.semester, doc.year)}</Badge>
           </div>
-          <h1 className="mt-3 text-3xl font-bold sm:text-4xl">{doc.title}</h1>
+          <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">{doc.title}</h1>
           <p className="mt-2 text-ink-500">
             <Link to={`/courses/${doc.courseId}`} className="font-semibold text-accent-600 hover:text-accent-700">{doc.courseCode}</Link> · {doc.courseName}
           </p>
@@ -108,11 +108,11 @@ export default function DocumentPage() {
           </a>
 
           <dl className="mt-8 space-y-4 text-sm">
-            <div className="flex justify-between gap-4"><dt className="text-ink-500">University</dt><dd className="text-right font-medium text-ink-900">{doc.universityName}</dd></div>
-            <div className="flex justify-between gap-4"><dt className="text-ink-500">Major</dt><dd className="text-right font-medium text-ink-900">{doc.majorName}</dd></div>
-            <div className="flex justify-between gap-4"><dt className="text-ink-500">Professor</dt><dd className="text-right font-medium text-ink-900">{doc.professorName ?? 'Not specified'}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-ink-500">University</dt><dd className="text-end font-medium text-ink-900">{doc.universityName}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-ink-500">Major</dt><dd className="text-end font-medium text-ink-900">{doc.majorName}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-ink-500">Professor</dt><dd className="text-end font-medium text-ink-900">{doc.professorName ?? 'Not specified'}</dd></div>
             <div className="flex justify-between gap-4"><dt className="text-ink-500">Downloads</dt><dd className="font-medium text-ink-900">{formatNumber(doc.downloadCount + bump)}</dd></div>
-            <div className="flex justify-between gap-4"><dt className="text-ink-500">File</dt><dd className="truncate text-right font-medium text-ink-900" title={doc.originalFileName}>{doc.originalFileName}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-ink-500">File</dt><dd className="truncate text-end font-medium text-ink-900" title={doc.originalFileName}>{doc.originalFileName}</dd></div>
             <div className="flex justify-between gap-4"><dt className="flex items-center gap-1 text-ink-500"><Calendar className="size-3.5" aria-hidden />Uploaded</dt><dd className="font-medium text-ink-900">{formatDate(doc.createdAtUtc)}</dd></div>
             <div className="flex justify-between gap-4">
               <dt className="flex items-center gap-1 text-ink-500">{anonymous ? <EyeOff className="size-3.5" aria-hidden /> : <User className="size-3.5" aria-hidden />}Shared by</dt>
@@ -122,7 +122,7 @@ export default function DocumentPage() {
             </div>
           </dl>
 
-          <div className="mt-8 flex flex-wrap gap-2 border-t border-ink-100 pt-6">
+          <div className="mt-8 flex flex-wrap gap-2 border-t border-ink-200 pt-6">
             <Button variant="ghost" size="sm" icon={Flag} onClick={() => setReporting(true)}>Report</Button>
             {canManage && <Button variant="ghost" size="sm" icon={Pencil} onClick={() => setEditing(true)}>Edit</Button>}
             {canManage && <Button variant="ghost" size="sm" icon={Trash2} className="text-danger-600 hover:bg-danger-50" onClick={() => setDeleting(true)}>Delete</Button>}

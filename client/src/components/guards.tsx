@@ -15,7 +15,7 @@ export function RequireAuth({ children, reason }: { children: ReactNode; reason?
   if (!user) {
     const next = encodeURIComponent(location.pathname + location.search)
     return (
-      <EmptyState
+      <div className="container-page"><EmptyState
         icon={Lock}
         title="Sign in to continue"
         className="min-h-[50vh] justify-center"
@@ -27,7 +27,7 @@ export function RequireAuth({ children, reason }: { children: ReactNode; reason?
         }
       >
         {reason ?? 'You need an account to view this page. Sign-up is instant — no email verification.'}
-      </EmptyState>
+      </EmptyState></div>
     )
   }
   return <>{children}</>
@@ -39,9 +39,9 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
   if (!user) return <RequireAuth reason="Sign in with an administrator account to open the admin panel.">{null}</RequireAuth>
   if (!isAdmin) {
     return (
-      <EmptyState icon={ShieldAlert} title="Administrators only" className="min-h-[50vh] justify-center" action={<ButtonLink to="/" variant="secondary">Back to home</ButtonLink>}>
+      <div className="container-page"><EmptyState icon={ShieldAlert} title="Administrators only" className="min-h-[50vh] justify-center" action={<ButtonLink to="/" variant="secondary">Back to home</ButtonLink>}>
         Your account doesn&apos;t have permission to open the admin panel.
-      </EmptyState>
+      </EmptyState></div>
     )
   }
   return <>{children}</>

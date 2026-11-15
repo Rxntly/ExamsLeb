@@ -32,8 +32,8 @@ export default function Messages() {
     <div>
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-64 flex-1">
-          <Search className="pointer-events-none absolute top-3 left-3 size-4 text-ink-400" aria-hidden />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search sender, subject or message" aria-label="Search messages" className="pl-9" />
+          <Search className="pointer-events-none absolute top-3 start-3 size-4 text-ink-400" aria-hidden />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search sender, subject or message" aria-label="Search messages" className="ps-9" />
         </div>
         <div className="flex rounded-lg border border-ink-200 p-1" role="group" aria-label="Filter">
           {[{ v: true, l: 'Unresolved' }, { v: false, l: 'All' }].map((o) => (
@@ -46,12 +46,12 @@ export default function Messages() {
         {list.error ? <ErrorState error={list.error} onRetry={list.reload} /> : list.loading && !list.data ? <ListSkeleton rows={5} /> : list.data && list.data.items.length === 0 ? (
           <EmptyState icon={Inbox} title={unreadOnly ? 'Inbox zero' : 'No messages'}>{unreadOnly ? 'Every message has been resolved.' : 'Nobody has used the contact form yet.'}</EmptyState>
         ) : (
-          <ul className={cx('divide-y divide-ink-100 transition-opacity', list.loading && 'opacity-60')}>
+          <ul className={cx('divide-y divide-ink-200 transition-opacity', list.loading && 'opacity-60')}>
             {list.data?.items.map((m) => {
               const open = openId === m.id
               return (
                 <li key={m.id}>
-                  <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? null : m.id)} className="flex w-full items-center gap-4 py-4 text-left">
+                  <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? null : m.id)} className="flex w-full items-center gap-4 py-4 text-start">
                     <span className={cx('size-2 shrink-0 rounded-full', m.isRead ? 'bg-transparent' : 'bg-accent-600')} aria-label={m.isRead ? 'Resolved' : 'Unresolved'} />
                     <span className="min-w-0 flex-1">
                       <span className={cx('block truncate text-sm', m.isRead ? 'text-ink-700' : 'font-semibold text-ink-900')}>{m.subject}</span>
@@ -61,12 +61,12 @@ export default function Messages() {
                     <ChevronDown className={cx('size-4 text-ink-400 transition-transform', open && 'rotate-180')} aria-hidden />
                   </button>
                   {open && (
-                    <div className="animate-fade-in pb-6 pl-6">
+                    <div className="animate-fade-in pb-6 ps-6">
                       <p className="max-w-3xl whitespace-pre-line text-sm text-ink-700">{m.message}</p>
                       <div className="mt-4 flex flex-wrap items-center gap-3">
                         <Button size="sm" icon={Check} variant={m.isRead ? 'secondary' : 'primary'} onClick={() => setRead(m, !m.isRead)}>{m.isRead ? 'Mark unresolved' : 'Mark resolved'}</Button>
                         <a href={`mailto:${m.email}?subject=${encodeURIComponent('Re: ' + m.subject)}`} className="text-sm font-semibold text-accent-600 hover:text-accent-700">Reply by email</a>
-                        <Button size="sm" variant="ghost" icon={Trash2} className="ml-auto text-danger-600 hover:bg-danger-50" onClick={() => setDeleting(m)}>Delete</Button>
+                        <Button size="sm" variant="ghost" icon={Trash2} className="ms-auto text-danger-600 hover:bg-danger-50" onClick={() => setDeleting(m)}>Delete</Button>
                         {m.isRead && <Badge>Resolved</Badge>}
                       </div>
                     </div>

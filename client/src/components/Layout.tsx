@@ -10,13 +10,13 @@ export function Logo({ light = false }: { light?: boolean }) {
   return (
     <Link to="/" className="inline-flex items-center gap-2" aria-label="Prexams Lebanon home">
       <svg viewBox="0 0 32 32" className="size-8" aria-hidden>
-        <rect width="32" height="32" rx="8" fill="#2057e6" />
+        <rect width="32" height="32" rx="4" fill={light ? '#f5b82e' : '#0f6a55'} />
         <path d="M10 8h8l5 5v11a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" fill="#fff" />
-        <path d="M18 8v5h5" fill="#c9d8ff" />
-        <path d="M12.5 18h7M12.5 21h4.5" stroke="#2057e6" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M18 8v5h5" fill={light ? '#ffe9a8' : '#a6d0c3'} />
+        <path d="M12.5 18h7M12.5 21h4.5" stroke={light ? '#08302a' : '#0f6a55'} strokeWidth="1.6" strokeLinecap="round" />
       </svg>
-      <span className={cx('font-display text-lg font-bold tracking-tight', light ? 'text-white' : 'text-ink-900')}>
-        Prexams<span className="text-accent-600">.lb</span>
+      <span className={cx('font-display text-lg font-semibold tracking-tight', light ? 'text-white' : 'text-ink-900')}>
+        Prexams<span className={light ? 'text-amber-400' : 'text-accent-600'}>.lb</span>
       </span>
     </Link>
   )
@@ -52,14 +52,14 @@ function UserMenu() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="flex items-center gap-2 rounded-lg p-1 pr-2 transition hover:bg-ink-100"
+        className="flex items-center gap-2 rounded-lg p-1 pe-2 transition hover:bg-ink-100"
       >
         <Avatar name={user.fullName} size="sm" />
         <ChevronDown className={cx('size-4 text-ink-500 transition-transform', open && 'rotate-180')} aria-hidden />
       </button>
       {open && (
-        <div role="menu" className="animate-pop absolute right-0 z-40 mt-2 w-60 rounded-xl border border-ink-100 bg-white p-2 shadow-pop">
-          <div className="border-b border-ink-100 px-3 pt-2 pb-3">
+        <div role="menu" className="animate-pop absolute end-0 z-40 mt-2 w-60 rounded-xl border border-ink-200 bg-white p-2 shadow-pop">
+          <div className="border-b border-ink-200 px-3 pt-2 pb-3">
             <p className="truncate text-sm font-semibold text-ink-900">{user.fullName}</p>
             <p className="truncate text-xs text-ink-500">@{user.username}</p>
           </div>
@@ -95,7 +95,7 @@ function Header() {
   useEffect(() => { setMobile(false) }, [pathname])
 
   return (
-    <header className="sticky top-0 z-30 border-b border-ink-100 bg-white/90 backdrop-blur">
+    <header className="material sticky top-0 z-30 border-b border-ink-200/80">
       <div className="container-page flex h-16 items-center gap-6">
         <Logo />
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
@@ -103,14 +103,14 @@ function Header() {
             <NavLink
               key={n.to}
               to={n.to}
-              className={({ isActive }) => cx('rounded-lg px-3 py-2 text-sm font-medium transition', isActive ? 'bg-accent-50 text-accent-700' : 'text-ink-600 hover:bg-ink-100')}
+              className={({ isActive }) => cx('relative px-3 py-2 text-sm font-medium transition', isActive ? 'text-ink-900 after:absolute after:inset-x-3 after:-bottom-[17px] after:h-0.5 after:bg-accent-600' : 'text-ink-600 hover:text-ink-900')}
             >
               {n.label}
             </NavLink>
           ))}
         </nav>
-        <div className="ml-auto hidden w-72 lg:block">{!home && <SearchBox variant="compact" />}</div>
-        <div className="ml-auto flex items-center gap-3 lg:ml-0">
+        <div className="ms-auto hidden w-72 lg:block">{!home && <SearchBox variant="compact" />}</div>
+        <div className="ms-auto flex items-center gap-3 lg:ms-0">
           <ButtonLink to="/upload" icon={Upload} size="sm" className="hidden sm:inline-flex">
             Upload
           </ButtonLink>
@@ -130,12 +130,12 @@ function Header() {
         </div>
       </div>
       {mobile && (
-        <div className="animate-fade-in border-t border-ink-100 bg-white md:hidden">
+        <div className="animate-fade-in border-t border-ink-200 bg-white md:hidden">
           <div className="container-page space-y-1 py-4">
             {NAV.map((n) => (
-              <NavLink key={n.to} to={n.to} className="block rounded-lg px-3 py-3 text-sm font-medium text-ink-700 hover:bg-ink-50">{n.label}</NavLink>
+              <NavLink key={n.to} to={n.to} className="block rounded-lg px-3 py-3.5 text-sm font-medium text-ink-700 hover:bg-ink-50">{n.label}</NavLink>
             ))}
-            <Link to="/upload" className="block rounded-lg px-3 py-3 text-sm font-medium text-accent-700 hover:bg-accent-50">Upload material</Link>
+            <Link to="/upload" className="block rounded-lg px-3 py-3.5 text-sm font-medium text-accent-700 hover:bg-accent-50">Upload material</Link>
             {!user && !initializing && (
               <div className="flex gap-3 pt-3">
                 <ButtonLink to="/login" variant="secondary" className="flex-1">Log in</ButtonLink>
@@ -150,35 +150,48 @@ function Header() {
 }
 
 function Footer() {
+  const { user, isAdmin } = useAuth()
   const col = 'space-y-3 text-sm'
-  const link = 'text-ink-300 hover:text-white'
+  const head = 'text-xs font-semibold tracking-[0.04em] text-amber-400 uppercase'
+  const link = 'block text-forest-100 hover:text-white hover:underline'
   return (
-    <footer className="mt-24 bg-ink-950 text-ink-300">
-      <div className="container-page grid gap-12 py-16 md:grid-cols-[2fr_1fr_1fr_1fr]">
-        <div>
+    <footer className="mt-24 bg-forest-900 text-forest-100">
+      <div className="stripe h-1" aria-hidden />
+      <div className="container-page grid gap-10 py-14 md:grid-cols-12">
+        <div className="md:col-span-5">
           <Logo light />
-          <p className="mt-4 max-w-xs text-sm">Past exams from Lebanese universities, shared by students for students. Free to browse, instant to upload.</p>
+          <p className="mt-4 max-w-sm text-sm text-forest-100">Past exams from Lebanese universities, shared by students for students. Free to browse, instant to upload.</p>
+          <ButtonLink to="/upload" icon={Upload} className="mt-6 !bg-amber-400 !text-ink-900 hover:!bg-amber-500">Upload material</ButtonLink>
         </div>
-        <div className={col}>
-          <p className="font-semibold text-white">Browse</p>
-          <Link className={cx('block', link)} to="/universities">Universities</Link>
-          <Link className={cx('block', link)} to="/users">Community</Link>
-          <Link className={cx('block', link)} to="/upload">Upload material</Link>
+        <div className={cx(col, 'md:col-span-2 md:col-start-7')}>
+          <p className={head}>Browse</p>
+          <Link className={link} to="/universities">Universities</Link>
+          <Link className={link} to="/users">Community</Link>
+          <Link className={link} to="/upload">Upload material</Link>
         </div>
-        <div className={col}>
-          <p className="font-semibold text-white">Help</p>
-          <Link className={cx('block', link)} to="/faq">FAQ</Link>
-          <Link className={cx('block', link)} to="/contact">Contact us</Link>
+        <div className={cx(col, 'md:col-span-2')}>
+          <p className={head}>Help</p>
+          <Link className={link} to="/faq">FAQ</Link>
+          <Link className={link} to="/contact">Contact us</Link>
         </div>
-        <div className={col}>
-          <p className="font-semibold text-white">Account</p>
-          <Link className={cx('block', link)} to="/login">Log in</Link>
-          <Link className={cx('block', link)} to="/register">Sign up</Link>
-          <Link className={cx('block', link)} to="/settings">Settings</Link>
+        <div className={cx(col, 'md:col-span-2')}>
+          <p className={head}>Account</p>
+          {user ? (
+            <>
+              <Link className={link} to={`/users/${user.username}`}>My profile</Link>
+              <Link className={link} to="/settings">Settings</Link>
+              {isAdmin && <Link className={link} to="/admin">Admin panel</Link>}
+            </>
+          ) : (
+            <>
+              <Link className={link} to="/login">Log in</Link>
+              <Link className={link} to="/register">Sign up</Link>
+            </>
+          )}
         </div>
       </div>
-      <div className="border-t border-ink-800">
-        <p className="container-page py-6 text-xs text-ink-400">© {new Date().getFullYear()} Prexams Lebanon. Shared materials remain the property of their authors; please upload responsibly.</p>
+      <div className="border-t border-white/10">
+        <p className="container-page py-6 text-xs text-forest-100/80">© {new Date().getFullYear()} Prexams Lebanon. Shared materials remain the property of their authors; please upload responsibly.</p>
       </div>
     </footer>
   )
@@ -189,11 +202,12 @@ export function Layout() {
   useEffect(() => { window.scrollTo({ top: 0 }) }, [pathname])
   return (
     <div className="flex min-h-screen flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">
         Skip to content
       </a>
+      <div className="stripe h-1" aria-hidden />
       <Header />
-      <main id="main" key={pathname} className="animate-fade-up flex-1">
+      <main id="main" key={pathname} className="animate-fade-in flex-1">
         <Outlet />
       </main>
       <Footer />

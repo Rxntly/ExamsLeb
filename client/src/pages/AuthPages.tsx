@@ -20,7 +20,7 @@ function AuthShell({ title, subtitle, children, footer }: { title: string; subti
       <aside className="hidden flex-col justify-between bg-ink-900 p-12 text-white lg:flex">
         <Logo light />
         <div>
-          <h2 className="max-w-sm text-4xl leading-tight font-bold text-white">Every past exam you need, from the students who sat it.</h2>
+          <h2 className="max-w-sm text-4xl leading-tight font-semibold text-white">Every past exam you need, from the students who sat it.</h2>
           <ul className="mt-8 space-y-4 text-ink-300">
             {['Instant sign-up, no email verification', 'Upload in under a minute, live immediately', 'Hide your name any time with Privacy Mode'].map((t) => (
               <li key={t} className="flex items-center gap-3"><CheckCircle2 className="size-5 shrink-0 text-accent-200" aria-hidden />{t}</li>
@@ -31,7 +31,7 @@ function AuthShell({ title, subtitle, children, footer }: { title: string; subti
       </aside>
       <div className="flex items-center justify-center px-4 py-12 sm:px-8">
         <div className="w-full max-w-md">
-          <h1 className="text-3xl font-bold">{title}</h1>
+          <h1 className="text-3xl font-semibold">{title}</h1>
           <p className="mt-2 text-ink-500">{subtitle}</p>
           <div className="mt-8">{children}</div>
           <p className="mt-8 text-center text-sm text-ink-500">{footer}</p>
@@ -132,7 +132,7 @@ export function RegisterPage() {
         <Field label="Password" error={fe.password} hint="At least 8 characters, with a letter and a digit">
           {(id, d) => <Input id={id} aria-describedby={d} invalid={!!fe.password} type="password" autoComplete="new-password" required minLength={8} value={f.password} onChange={set('password')} />}
         </Field>
-        <div className="space-y-6 border-t border-ink-100 pt-6">
+        <div className="space-y-6 border-t border-ink-200 pt-6">
           <p className="text-sm text-ink-500">Optional — helps us show you relevant courses.</p>
           <Field label="University" optional>
             {(id) => (

@@ -1,7 +1,7 @@
 import { BookOpen, Flame, Search, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Badge, Breadcrumbs, ButtonLink, cx, EmptyState, ErrorState, Input, ListSkeleton, Skeleton } from '../components/ui'
+import { UniBadge, Breadcrumbs, ButtonLink, cx, EmptyState, ErrorState, Input, ListSkeleton, Skeleton } from '../components/ui'
 import { api } from '../lib/api'
 import { useUniversities } from '../lib/catalog'
 import { formatNumber } from '../lib/format'
@@ -18,7 +18,7 @@ function CourseList({ courses, empty }: { courses: Course[]; empty: string }) {
     )
   }
   return (
-    <ul className="divide-y divide-ink-100">
+    <ul className="divide-y divide-ink-200">
       {courses.map((c) => (
         <li key={c.id}>
           <Link to={`/courses/${c.id}`} className="group flex items-center gap-4 py-3">
@@ -74,10 +74,10 @@ export default function UniversityDetail() {
   return (
     <div className="container-page py-12">
       <Breadcrumbs items={[{ label: 'Universities', to: '/universities' }, { label: uni.shortName }]} />
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-6 border-b border-ink-100 pb-6">
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-6 border-b border-ink-200 pb-6">
         <div>
-          <Badge tone="dark">{uni.shortName}</Badge>
-          <h1 className="mt-3 text-3xl font-bold sm:text-4xl">{uni.name}</h1>
+          <UniBadge code={uni.shortName} className="text-sm" />
+          <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">{uni.name}</h1>
           <p className="mt-2 text-ink-500">
             {uni.city ?? 'Lebanon'} · {uni.majorCount} majors · {formatNumber(uni.courseCount)} courses · {formatNumber(uni.documentCount)} uploads
           </p>
@@ -114,7 +114,7 @@ export default function UniversityDetail() {
               </li>
               {majors.data?.map((m) => (
                 <li key={m.id}>
-                  <button type="button" onClick={() => setMajorId(m.id)} className={cx('flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm', majorId === m.id ? 'bg-accent-50 font-semibold text-accent-700' : 'text-ink-700 hover:bg-ink-50')}>
+                  <button type="button" onClick={() => setMajorId(m.id)} className={cx('flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm', majorId === m.id ? 'bg-accent-50 font-semibold text-accent-700' : 'text-ink-700 hover:bg-ink-50')}>
                     <span className="truncate">{m.name}</span>
                     <span className="text-xs">{m.courseCount}</span>
                   </button>
@@ -128,8 +128,8 @@ export default function UniversityDetail() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <h2 id="courses-h" className="text-lg font-semibold">Courses</h2>
             <div className="relative w-full sm:w-72">
-              <Search className="pointer-events-none absolute top-3 left-3 size-4 text-ink-400" aria-hidden />
-              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by course code or name" aria-label="Filter courses" className="pl-9" />
+              <Search className="pointer-events-none absolute top-3 start-3 size-4 text-ink-400" aria-hidden />
+              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by course code or name" aria-label="Filter courses" className="ps-9" />
             </div>
           </div>
           <div className="mt-4">

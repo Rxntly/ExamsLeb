@@ -17,9 +17,9 @@ const FAQ: Array<{ q: string; a: React.ReactNode }> = [
 
 function Item({ q, a, open, onToggle, id }: { q: string; a: React.ReactNode; open: boolean; onToggle: () => void; id: string }) {
   return (
-    <div className="border-b border-ink-100">
+    <div className="border-b border-ink-200">
       <h2 className="text-base">
-        <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={id} className="flex w-full items-center justify-between gap-4 py-5 text-left font-sans text-base font-semibold text-ink-900 hover:text-accent-600">
+        <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={id} className="flex w-full items-center justify-between gap-4 py-5 text-start font-sans text-base font-semibold text-ink-900 hover:text-accent-600">
           {q}
           <ChevronDown className={cx('size-5 shrink-0 text-ink-400 transition-transform duration-300', open && 'rotate-180 text-accent-600')} aria-hidden />
         </button>
@@ -76,9 +76,9 @@ export function ContactPage() {
 
   if (sent) {
     return (
-      <div className="container-page flex min-h-[60vh] max-w-lg flex-col items-center justify-center text-center">
-        <span className="animate-pop inline-flex size-14 items-center justify-center rounded-full bg-accent-50 text-accent-600"><MailCheck className="size-7" aria-hidden /></span>
-        <h1 className="mt-6 text-3xl font-bold">Message sent</h1>
+      <div className="container-page flex min-h-[60vh] max-w-lg flex-col items-start justify-center">
+        <MailCheck className="size-7 text-accent-600" aria-hidden />
+        <h1 className="mt-6 text-3xl font-semibold">Message sent</h1>
         <p className="mt-2 text-ink-500">Thanks, {f.name.split(' ')[0]}. We&apos;ll reply to {f.email} as soon as we can.</p>
         <ButtonLink to="/" className="mt-8" variant="secondary">Back to home</ButtonLink>
       </div>

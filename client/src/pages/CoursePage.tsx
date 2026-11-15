@@ -38,9 +38,9 @@ export default function CoursePage() {
       {c ? (
         <>
           <Breadcrumbs items={[{ label: 'Universities', to: '/universities' }, { label: c.universityShortName, to: `/universities/${c.universityShortName.toLowerCase()}` }, { label: c.majorName }, { label: c.code }]} />
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-6 border-b border-ink-100 pb-6">
+          <div className="mt-6 flex flex-wrap items-end justify-between gap-6 border-b border-ink-200 pb-6">
             <div>
-              <h1 className="text-3xl font-bold sm:text-4xl">{c.code}</h1>
+              <h1 className="text-3xl font-semibold sm:text-4xl">{c.code}</h1>
               <p className="mt-2 text-lg text-ink-600">{c.name}</p>
               <p className="mt-1 text-sm text-ink-500">{c.universityShortName} · {c.majorName} · {c.documentCount} {c.documentCount === 1 ? 'upload' : 'uploads'}</p>
             </div>
@@ -51,7 +51,7 @@ export default function CoursePage() {
         <div className="space-y-3"><Skeleton className="h-4 w-1/3" /><Skeleton className="h-10 w-1/4" /><Skeleton className="h-5 w-1/2" /></div>
       )}
 
-      <div className="mt-8 flex gap-1 overflow-x-auto border-b border-ink-100" role="tablist" aria-label="Material type">
+      <div className="mt-8 flex gap-1 overflow-x-auto border-b border-ink-200" role="tablist" aria-label="Material type">
         {(['', ...EXAM_TYPES] as const).map((t) => (
           <button
             key={t || 'all'}
@@ -105,7 +105,7 @@ export default function CoursePage() {
             {filtered ? 'Try removing a filter or choosing another material type.' : 'Have an old exam or notes for this course? Share it — it goes live instantly.'}
           </EmptyState>
         ) : (
-          <div className={cx('divide-y divide-ink-100 transition-opacity', docs.loading && 'opacity-60')}>
+          <div className={cx('divide-y divide-ink-200 transition-opacity', docs.loading && 'opacity-60')}>
             {docs.data?.items.map((d) => <DocumentRow key={d.id} doc={d} showCourse={false} />)}
           </div>
         )}

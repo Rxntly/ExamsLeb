@@ -1,7 +1,7 @@
 import { ArrowUpRight, GraduationCap, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Badge, EmptyState, ErrorState, Input, ListSkeleton, PageHeader, Select } from '../components/ui'
+import { UniBadge, EmptyState, ErrorState, Input, ListSkeleton, PageHeader, Select } from '../components/ui'
 import { useUniversities } from '../lib/catalog'
 import { formatNumber } from '../lib/format'
 import { useTitle } from '../lib/hooks'
@@ -28,8 +28,8 @@ export default function Universities() {
 
       <div className="mt-8 grid gap-3 sm:grid-cols-[1fr_12rem_12rem]">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-3 left-3 size-4 text-ink-400" aria-hidden />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or acronym" aria-label="Search universities" className="pl-9" />
+          <Search className="pointer-events-none absolute top-3 start-3 size-4 text-ink-400" aria-hidden />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or acronym" aria-label="Search universities" className="ps-9" />
         </div>
         <Select value={city} onChange={(e) => setCity(e.target.value)} aria-label="Filter by city">
           <option value="">All cities</option>
@@ -50,18 +50,18 @@ export default function Universities() {
           Try a different name or acronym.
         </EmptyState>
       ) : (
-        <ul className="mt-6 divide-y divide-ink-100">
+        <ul className="mt-6 divide-y divide-ink-200">
           {list.map((u) => (
             <li key={u.id}>
               <Link to={`/universities/${u.slug}`} className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 py-4 transition sm:grid-cols-[5rem_1fr_auto_auto_auto]">
-                <Badge tone="dark" className="justify-center">{u.shortName}</Badge>
+                <UniBadge code={u.shortName} className="w-full py-1.5" />
                 <span className="min-w-0">
                   <span className="block truncate font-semibold text-ink-900 group-hover:text-accent-600">{u.name}</span>
                   <span className="block text-sm text-ink-500">{u.city ?? 'Lebanon'}</span>
                 </span>
-                <span className="hidden text-right text-sm text-ink-500 sm:block"><strong className="block text-ink-900">{u.majorCount}</strong>majors</span>
-                <span className="hidden text-right text-sm text-ink-500 sm:block"><strong className="block text-ink-900">{formatNumber(u.courseCount)}</strong>courses</span>
-                <span className="flex items-center gap-2 text-right text-sm text-ink-500">
+                <span className="hidden text-end text-sm text-ink-500 sm:block"><strong className="block text-ink-900">{u.majorCount}</strong>majors</span>
+                <span className="hidden text-end text-sm text-ink-500 sm:block"><strong className="block text-ink-900">{formatNumber(u.courseCount)}</strong>courses</span>
+                <span className="flex items-center gap-2 text-end text-sm text-ink-500">
                   <span><strong className="block text-ink-900">{formatNumber(u.documentCount)}</strong>uploads</span>
                   <ArrowUpRight className="size-4 text-ink-300 transition group-hover:text-accent-600" aria-hidden />
                 </span>
